@@ -1,0 +1,3167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAWFREQ // Gen-Z Brutalist Music OS</title>
+
+  <!-- Cyberpunk Font Pairing (Orbitron + Chakra Petch + Share Tech Mono) + Clean UI Sans (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for Local Procedural Synth Originals -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Tailwind Design Tokens: Clean Editorial Brutalist Palette + Cyberpunk Typography -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cyber: ['Orbitron', 'sans-serif'],
+            chakra: ['"Chakra Petch"', 'sans-serif'],
+            tech: ['"Share Tech Mono"', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F6F4EE',
+            surface: '#FFFFFF',
+            stone: '#ECE9E0',
+            ink: '#111111',
+            lime: '#C9F22C',
+            cobalt: '#2D5BFF',
+            vermilion: '#FF5A36',
+            lilac: '#E5DEFF',
+            ochre: '#FFB800',
+            mint: '#B8F7D4',
+          },
+          boxShadow: {
+            'brutal-xs': '2px 2px 0px 0px #111111',
+            'brutal-sm': '3px 3px 0px 0px #111111',
+            'brutal': '5px 5px 0px 0px #111111',
+            'brutal-lg': '7px 7px 0px 0px #111111',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            pulseBar: {
+              '0%, 100%': { transform: 'scaleY(0.28)' },
+              '50%': { transform: 'scaleY(1)' },
+            },
+            spinSlow: {
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
+            },
+            floatUp: {
+              '0%': { transform: 'translateY(0px) scale(0.9)', opacity: '1' },
+              '100%': { transform: 'translateY(-36px) scale(1.2)', opacity: '0' },
+            }
+          },
+          animation: {
+            marquee: 'marquee 32s linear infinite',
+            'pulse-bar': 'pulseBar 0.7s ease-in-out infinite',
+            'spin-slow': 'spinSlow 14s linear infinite',
+            'float-up': 'floatUp 0.75s ease-out forwards',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased selection:bg-lime selection:text-ink overflow-x-hidden">
+  <!-- HTML5 Audio Element for Real Streamed Previews -->
+  <audio id="streamAudio" preload="none"></audio>
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="min-h-screen flex flex-col pb-40 lg:pb-24 transition-all duration-300">
+
+    <!-- ========================================================= -->
+    <!-- TOP GLOBAL BAR: Clean Navigation, Search & Quick Controls -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b-2 border-ink px-3 sm:px-6 py-3">
+      <div class="max-w-[1540px] mx-auto flex items-center justify-between gap-3">
+
+        <!-- Brand Wordmark -->
+        <button
+          onclick="switchView('discover')"
+          class="flex items-center gap-2.5 shrink-0 group focus:outline-none"
+          aria-label="RAWFREQ Home"
+        >
+          <div class="w-10 h-10 rounded-xl bg-lime border-2 border-ink shadow-brutal-xs flex items-center justify-center group-hover:-translate-y-0.5 transition-transform">
+            <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+              <path d="M3 12h3l2-7 4 14 3-10 2 3h4" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="flex items-center gap-1.5">
+              <span class="font-cyber font-black text-base sm:text-lg tracking-wider leading-none">RAWFREQ</span>
+              <span class="hidden md:inline-block font-tech text-[10px] bg-ink text-paper px-1.5 py-0.5 rounded-md">OS 4.0</span>
+            </div>
+            <p class="font-tech text-[10px] text-ink/55 tracking-widest uppercase leading-none mt-1 hidden sm:block">IG TRENDS // LAST.FM</p>
+          </div>
+        </button>
+
+        <!-- Global Search Bar + Live Search History Popover -->
+        <div id="searchBarWrap" class="relative flex-1 max-w-xl mx-1 sm:mx-4">
+          <form onsubmit="handleSearchSubmit(event)" class="relative flex items-center">
+            <svg class="w-4 h-4 absolute left-3.5 text-ink/60 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="Search songs, artists, or Reels audio..."
+              autocomplete="off"
+              onfocus="openSearchDropdown()"
+              oninput="handleSearchTyping(this.value)"
+              class="w-full pl-10 pr-24 py-2.5 bg-surface border-2 border-ink rounded-xl shadow-brutal-xs font-sans text-xs sm:text-sm font-medium placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-cobalt transition-all"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="clearSearchInput()"
+              class="hidden absolute right-16 p-1 text-ink/55 hover:text-vermilion font-tech text-xs"
+              aria-label="Clear search"
+            >✕</button>
+            <button
+              type="submit"
+              class="absolute right-1.5 px-3 py-1.5 bg-ink text-paper hover:bg-cobalt rounded-lg font-chakra font-bold text-[11px] tracking-wider transition-colors"
+            >
+              FIND
+            </button>
+          </form>
+
+          <!-- Instant Search History Dropdown -->
+          <div
+            id="searchHistoryDropdown"
+            class="hidden absolute left-0 right-0 top-[calc(100%+8px)] bg-surface border-2 border-ink rounded-2xl shadow-brutal p-3 z-50"
+          >
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="font-tech text-[10px] uppercase tracking-widest text-ink/60">RECENT SEARCHES</span>
+              <button
+                type="button"
+                onclick="clearAllSearchHistory()"
+                class="font-tech text-[10px] text-vermilion hover:underline uppercase"
+              >
+                CLEAR ALL
+              </button>
+            </div>
+            <div id="searchDropdownList" class="flex flex-col gap-1 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Right Global Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Last.fm API Key Trigger -->
+          <button
+            id="lastfmStatusBtn"
+            onclick="openLastFmModal()"
+            class="px-2.5 sm:px-3 py-2 bg-ochre text-ink border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 active:translate-y-0 font-chakra font-bold text-xs tracking-wide flex items-center gap-1.5 transition-all"
+            title="Configure Last.fm API Key"
+          >
+            <span id="lastfmDot" class="w-2 h-2 rounded-full border border-ink bg-surface"></span>
+            <span id="lastfmBtnLabel" class="hidden sm:inline">LAST.FM</span>
+            <span class="sm:hidden">API</span>
+          </button>
+
+          <!-- Monochrome Brutalist Mode -->
+          <button
+            id="monoToggleBtn"
+            onclick="toggleMonoMode()"
+            class="hidden md:flex px-3 py-2 bg-surface border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 font-chakra font-bold text-xs tracking-wide items-center gap-1.5 transition-all"
+            title="Toggle Monochrome Brutalism"
+          >
+            <span class="w-3 h-3 rounded-full border-2 border-ink bg-gradient-to-r from-ink from-50% to-surface to-50%"></span>
+            <span>MONO</span>
+          </button>
+
+          <!-- Create New Playlist -->
+          <button
+            onclick="openCreatePlaylistModal()"
+            class="px-3 py-2 bg-cobalt text-white border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 active:translate-y-0 font-chakra font-bold text-xs tracking-wider flex items-center gap-1 transition-all"
+          >
+            <span class="text-sm leading-none">+</span>
+            <span class="hidden sm:inline">PLAYLIST</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN WORKSPACE GRID (Clean 12-Col Bento Layout)           -->
+    <!-- ========================================================= -->
+    <div class="flex-1 max-w-[1540px] w-full mx-auto px-3 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ======================================================= -->
+      <!-- LEFT SIDEBAR RAIL (Desktop Navigation + Playlists)      -->
+      <!-- ======================================================= -->
+      <aside class="hidden lg:flex lg:col-span-2 flex-col gap-5 sticky top-24">
+        <!-- Main Directory -->
+        <nav class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm p-2.5 flex flex-col gap-1" aria-label="Main Navigation">
+          <p class="font-tech text-[10px] tracking-widest text-ink/50 px-2.5 pt-1 pb-1.5 uppercase">EXPLORE</p>
+
+          <button data-nav="discover" onclick="switchView('discover')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border-2 border-ink bg-lime shadow-brutal-xs font-chakra font-bold text-xs tracking-wider transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+              HOME
+            </span>
+            <span class="font-tech text-[10px]">IG</span>
+          </button>
+
+          <button data-nav="playing" onclick="switchView('playing')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border-2 border-transparent hover:border-ink hover:bg-stone font-chakra font-bold text-xs tracking-wider transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="3" /></svg>
+              PLAYING
+            </span>
+            <span id="sidebarPlayingDot" class="w-2 h-2 rounded-full bg-vermilion hidden animate-pulse"></span>
+          </button>
+
+          <button data-nav="search" onclick="switchView('search')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border-2 border-transparent hover:border-ink hover:bg-stone font-chakra font-bold text-xs tracking-wider transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              SEARCH
+            </span>
+          </button>
+
+          <button data-nav="playlists" onclick="switchView('playlists')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border-2 border-transparent hover:border-ink hover:bg-stone font-chakra font-bold text-xs tracking-wider transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+              PLAYLISTS
+            </span>
+            <span id="sidebarPlaylistCount" class="font-tech text-[10px] px-1.5 py-0.5 bg-stone border border-ink/40 rounded">0</span>
+          </button>
+
+          <button data-nav="history" onclick="switchView('history')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border-2 border-transparent hover:border-ink hover:bg-stone font-chakra font-bold text-xs tracking-wider transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+              HISTORY
+            </span>
+            <span id="sidebarHistoryCount" class="font-tech text-[10px] text-ink/55">0</span>
+          </button>
+        </nav>
+
+        <!-- Library Quick Access: Liked Songs + Custom Playlists -->
+        <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1">
+            <p class="font-tech text-[10px] tracking-widest text-ink/55 uppercase">YOUR LIBRARY</p>
+            <button
+              onclick="openCreatePlaylistModal()"
+              class="w-6 h-6 rounded-lg bg-stone hover:bg-lime border-2 border-ink flex items-center justify-center font-bold text-xs transition-colors"
+              title="New Playlist"
+            >+</button>
+          </div>
+
+          <!-- Pinned Liked Songs Shortcut -->
+          <button
+            onclick="openPlaylistDetail('liked')"
+            class="w-full p-2.5 rounded-xl border-2 border-ink bg-vermilion/15 hover:bg-vermilion/25 flex items-center justify-between text-left transition-all"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-vermilion text-white border border-ink flex items-center justify-center text-xs shrink-0">♥</span>
+              <span class="font-chakra font-bold text-xs truncate">LIKED SONGS</span>
+            </span>
+            <span id="sidebarLikedCount" class="font-tech text-[10px] px-1.5 py-0.5 bg-surface border border-ink rounded">0</span>
+          </button>
+
+          <!-- User Playlists List -->
+          <div id="sidebarPlaylistList" class="flex flex-col gap-1 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
+      </aside>
+
+      <!-- ======================================================= -->
+      <!-- CENTER STAGE (Home / Now Playing / Search / Playlists / History) -->
+      <!-- ======================================================= -->
+      <main class="col-span-1 lg:col-span-7 flex flex-col gap-6 min-w-0">
+
+        <!-- ===================================================== -->
+        <!-- VIEW 1: HOMEPAGE — INSTAGRAM MUSIC TRENDS & LIVE FEED -->
+        <!-- ===================================================== -->
+        <section id="view-discover" class="flex flex-col gap-5">
+
+          <!-- IG MUSIC TREND RADAR HERO CARD -->
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal overflow-hidden">
+            <!-- Top IG Trend Status Strip -->
+            <div class="bg-ink text-paper px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-lime animate-pulse"></span>
+                <span class="font-cyber font-bold text-xs tracking-wider uppercase">IG MUSIC TREND RADAR</span>
+                <span id="igWaveTag" class="font-tech text-[10px] px-2 py-0.5 bg-paper/15 text-lime rounded-md uppercase">WAVE #01 // VIRAL REELS</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="igLastUpdated" class="font-tech text-[10px] text-paper/70 uppercase hidden sm:inline">SYNCED JUST NOW</span>
+                <button
+                  onclick="toggleAutoTrendShift()"
+                  id="autoShiftBtn"
+                  class="px-2 py-1 rounded-lg border border-paper/40 font-tech text-[10px] uppercase hover:bg-paper hover:text-ink transition-colors"
+                  title="Automatically rotate homepage music as IG trends shift"
+                >
+                  AUTO-SYNC: ON
+                </button>
+                <button
+                  onclick="syncNextInstagramTrend()"
+                  class="px-2.5 py-1 bg-lime text-ink rounded-lg font-chakra font-bold text-[11px] tracking-wider hover:bg-white transition-colors"
+                >
+                  ↻ SHIFT TREND
+                </button>
+              </div>
+            </div>
+
+            <!-- Hero Spotlight Content -->
+            <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <div class="md:col-span-8 flex flex-col gap-3.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="heroTrendVelocity" class="px-2.5 py-1 bg-vermilion text-white border-2 border-ink rounded-lg font-tech text-[10px] tracking-wider uppercase shadow-brutal-xs">
+                    ↗ TRENDING ON IG REELS
+                  </span>
+                  <span id="heroGenreBadge" class="px-2.5 py-1 bg-stone border-2 border-ink rounded-lg font-tech text-[10px] uppercase">
+                    VIRAL AUDIO
+                  </span>
+                  <span id="heroStatBadge" class="px-2.5 py-1 bg-paper border border-ink rounded-lg font-tech text-[10px] uppercase">
+                    LIVE STREAM
+                  </span>
+                </div>
+
+                <div>
+                  <h1 id="heroTitle" class="font-cyber font-black text-2xl sm:text-3xl tracking-tight leading-tight uppercase break-words">
+                    STATIC IN THE SUBWAY
+                  </h1>
+                  <p class="font-chakra font-bold text-sm sm:text-base text-ink/70 mt-1">
+                    <span id="heroArtist">KAIRO.99</span>
+                    <span class="mx-1.5 text-ink/30">//</span>
+                    <span id="heroAlbum" class="font-tech text-xs uppercase text-ink/55">RAWFREQ SYNTH TAPE</span>
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    onclick="togglePlayCurrent()"
+                    class="px-5 py-2.5 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 active:translate-y-0 font-chakra font-bold text-xs sm:text-sm tracking-wider flex items-center gap-2 transition-all"
+                  >
+                    <svg id="heroPlayIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                    <span id="heroPlayLabel">PLAY NOW</span>
+                  </button>
+
+                  <button
+                    onclick="switchView('playing')"
+                    class="px-4 py-2.5 bg-surface border-2 border-ink rounded-xl shadow-brutal-xs hover:bg-lilac font-chakra font-bold text-xs tracking-wider transition-all"
+                  >
+                    OPEN STAGE ↗
+                  </button>
+
+                  <button
+                    onclick="openAddToPlaylistModal(state.currentTrack)"
+                    class="px-3.5 py-2.5 bg-paper border-2 border-ink rounded-xl hover:bg-stone font-chakra font-bold text-xs tracking-wider transition-all"
+                  >
+                    + PLAYLIST
+                  </button>
+                </div>
+              </div>
+
+              <!-- Spotlight Framed Cover -->
+              <div class="md:col-span-4 flex justify-center md:justify-end">
+                <button
+                  onclick="switchView('playing')"
+                  class="group relative w-40 h-40 sm:w-44 sm:h-44 rounded-2xl border-2 border-ink shadow-brutal overflow-hidden bg-stone focus:outline-none"
+                  title="Open Full Now Playing Stage"
+                >
+                  <div id="heroCoverArt" class="w-full h-full"></div>
+                  <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/35 transition-colors flex items-center justify-center">
+                    <span class="opacity-0 group-hover:opacity-100 px-3 py-1.5 bg-lime border-2 border-ink rounded-xl font-chakra font-bold text-xs transition-opacity">
+                      FULL VIEW
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- INSTAGRAM MUSIC TREND CATEGORY SELECTOR -->
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 id="feedHeading" class="font-cyber font-extrabold text-base sm:text-lg tracking-wide uppercase">
+                  IG REELS VIRAL AUDIO
+                </h2>
+                <span id="feedSourcePill" class="font-tech text-[10px] px-2 py-0.5 bg-lilac border border-ink rounded-md uppercase">
+                  LIVE TREND
+                </span>
+              </div>
+              <span id="trackCountLabel" class="font-tech text-xs text-ink/60">SYNCING...</span>
+            </div>
+
+            <!-- Trend Wave Pills -->
+            <div id="trendFilterRow" class="flex flex-wrap gap-2"></div>
+
+            <!-- Clean Brutalist Track Matrix -->
+            <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm overflow-hidden">
+              <div class="hidden sm:grid grid-cols-12 gap-3 px-4 py-2.5 bg-stone/80 border-b-2 border-ink font-tech text-[10px] uppercase tracking-wider text-ink/65">
+                <div class="col-span-1">#</div>
+                <div class="col-span-5">TRACK // ARTIST</div>
+                <div class="col-span-2">IG VELOCITY</div>
+                <div class="col-span-2 text-center">GENRE / STATS</div>
+                <div class="col-span-2 text-right">ACTIONS</div>
+              </div>
+              <div id="discoverTrackList" class="divide-y divide-ink/15"></div>
+            </div>
+          </div>
+
+          <!-- QUICK RECENTLY PLAYED STRIP ON HOME -->
+          <div id="homeRecentStrip" class="hidden flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-cyber font-bold text-sm uppercase tracking-wider">JUMP BACK IN // RECENTLY PLAYED</h3>
+              <button onclick="switchView('history')" class="font-tech text-xs text-cobalt hover:underline uppercase">VIEW ALL →</button>
+            </div>
+            <div id="homeRecentCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 2: DEDICATED NOW PLAYING STAGE + RECOMMENDATIONS -->
+        <!-- ===================================================== -->
+        <section id="view-playing" class="hidden flex-col gap-6">
+          <!-- Main Now Playing Stage Card -->
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal overflow-hidden">
+            <!-- Stage Header -->
+            <div class="px-5 py-3 bg-stone/70 border-b-2 border-ink flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-vermilion border border-ink animate-pulse"></span>
+                <span class="font-cyber font-bold text-xs tracking-widest uppercase">NOW PLAYING // ACTIVE STAGE</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="stageEngineBadge" class="font-tech text-[10px] px-2 py-0.5 bg-lime border border-ink rounded-md uppercase">STREAM</span>
+                <a
+                  id="stageExternalLink"
+                  href="https://www.last.fm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hidden font-tech text-[10px] px-2 py-0.5 bg-surface hover:bg-lilac border border-ink rounded-md uppercase transition-colors"
+                >
+                  LAST.FM ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Artwork + Track Details + Controls -->
+            <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <!-- Large Framed Cover Art -->
+              <div class="md:col-span-5 flex flex-col items-center gap-3">
+                <div class="relative w-full max-w-[260px] aspect-square rounded-2xl border-2 border-ink shadow-brutal overflow-hidden bg-stone">
+                  <div id="stageCoverArt" class="w-full h-full"></div>
+                  <div id="stagePlayingBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 bg-lime border-2 border-ink rounded-lg font-tech text-[10px] uppercase shadow-brutal-xs">
+                    ● LIVE AUDIO
+                  </div>
+                </div>
+              </div>
+
+              <!-- Track Metadata, Scrubber, Transport & Audio FX -->
+              <div class="md:col-span-7 flex flex-col gap-4 min-w-0">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                    <span id="stageGenrePill" class="px-2 py-0.5 bg-lilac border border-ink rounded-md font-tech text-[10px] uppercase">POP</span>
+                    <span id="stageStatsPill" class="px-2 py-0.5 bg-paper border border-ink rounded-md font-tech text-[10px] uppercase">30S PREVIEW</span>
+                  </div>
+                  <h1 id="stageTitle" class="font-cyber font-black text-2xl sm:text-3xl uppercase leading-tight break-words">
+                    STATIC IN THE SUBWAY
+                  </h1>
+                  <p id="stageArtist" class="font-chakra font-bold text-base sm:text-lg text-ink/75 mt-1">KAIRO.99</p>
+                  <p id="stageAlbum" class="font-tech text-xs text-ink/55 uppercase mt-0.5">RAWFREQ SYNTH TAPE 01</p>
+                </div>
+
+                <!-- Interactive Stage Scrubber -->
+                <div class="flex flex-col gap-1.5">
+                  <div
+                    onclick="seekProgress(event)"
+                    class="w-full h-3.5 bg-stone border-2 border-ink rounded-full overflow-hidden cursor-pointer"
+                  >
+                    <div id="stageProgressFill" class="h-full bg-cobalt w-0 transition-all duration-75"></div>
+                  </div>
+                  <div class="flex justify-between font-tech text-[11px] text-ink/65">
+                    <span id="stageTimeCurrent">0:00</span>
+                    <span id="stageTimeTotal">0:30</span>
+                  </div>
+                </div>
+
+                <!-- Stage Transport Buttons -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button
+                    onclick="prevTrack()"
+                    class="p-2.5 bg-paper hover:bg-stone border-2 border-ink rounded-xl shadow-brutal-xs transition-all"
+                    title="Previous Track"
+                  >
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" /></svg>
+                  </button>
+
+                  <button
+                    onclick="togglePlayCurrent()"
+                    class="px-6 py-2.5 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 font-chakra font-bold text-sm tracking-wider flex items-center gap-2 transition-all"
+                  >
+                    <svg id="stagePlayIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                    <span id="stagePlayLabel">PLAY</span>
+                  </button>
+
+                  <button
+                    onclick="nextTrack()"
+                    class="p-2.5 bg-paper hover:bg-stone border-2 border-ink rounded-xl shadow-brutal-xs transition-all"
+                    title="Next Track"
+                  >
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" /></svg>
+                  </button>
+
+                  <button
+                    id="stageLikeBtn"
+                    onclick="toggleLike(state.currentTrack)"
+                    class="px-3.5 py-2.5 bg-paper border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs flex items-center gap-1.5 transition-all"
+                  >
+                    <span>♥</span>
+                    <span id="stageLikeLabel">LIKE</span>
+                  </button>
+
+                  <button
+                    onclick="openAddToPlaylistModal(state.currentTrack)"
+                    class="px-3.5 py-2.5 bg-surface hover:bg-stone border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs transition-all"
+                  >
+                    + PLAYLIST
+                  </button>
+                </div>
+
+                <!-- Live Audio Modifiers -->
+                <div class="pt-2 border-t-2 border-ink/10">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-tech text-[10px] uppercase tracking-wider text-ink/55">AUDIO DSP MODIFIERS</span>
+                    <span id="stageRateReadout" class="font-tech text-[10px] text-cobalt font-bold">1.00X SPEED</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button id="fxHalfBtn" onclick="toggleFx('halftime')" class="py-2 bg-paper border-2 border-ink rounded-xl font-chakra font-bold text-xs tracking-wide transition-all">SLOWED 0.82X</button>
+                    <button id="fxLofiBtn" onclick="toggleFx('lofi')" class="py-2 bg-paper border-2 border-ink rounded-xl font-chakra font-bold text-xs tracking-wide transition-all">LO-FI CUT</button>
+                    <button id="fxBassBtn" onclick="toggleFx('bass')" class="py-2 bg-paper border-2 border-ink rounded-xl font-chakra font-bold text-xs tracking-wide transition-all">SUB +6DB</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full-Width Live Brutalist Spectrum Canvas -->
+            <div class="px-5 sm:px-7 pb-6">
+              <div id="visualizerContainer" class="relative w-full h-32 sm:h-36 bg-paper border-2 border-ink rounded-xl shadow-brutal-xs overflow-hidden">
+                <canvas id="audioCanvas" class="block w-full h-full"></canvas>
+                <div id="vizChannelTag" class="absolute bottom-2 left-3 font-tech text-[10px] bg-paper/90 px-2 py-0.5 rounded border border-ink/40">
+                  SPECTRUM // LIVE
+                </div>
+              </div>
+              <p id="stageDesc" class="text-xs sm:text-sm text-ink/75 leading-relaxed mt-3"></p>
+            </div>
+          </div>
+
+          <!-- RECOMMENDED MUSIC FOR CURRENT TRACK -->
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-tech text-[10px] px-2 py-0.5 bg-cobalt text-white border border-ink rounded-md uppercase">UP NEXT RADAR</span>
+                <h2 class="font-cyber font-extrabold text-base sm:text-lg uppercase mt-1">RECOMMENDED FOR THIS VIBE</h2>
+              </div>
+              <button
+                onclick="fetchRecommendationsForTrack(state.currentTrack, true)"
+                class="px-3 py-1.5 bg-surface hover:bg-lime border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs transition-all"
+              >
+                ↻ REFRESH PICKS
+              </button>
+            </div>
+
+            <div id="recommendedGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated dynamically based on current playing track -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 3: LIVE SEARCH + SEARCH HISTORY                  -->
+        <!-- ===================================================== -->
+        <section id="view-search" class="hidden flex-col gap-5">
+          <!-- Search History Card -->
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h2 class="font-cyber font-bold text-sm uppercase tracking-wider">SEARCH HISTORY</h2>
+                <span id="searchHistoryBadge" class="font-tech text-[10px] px-2 py-0.5 bg-stone border border-ink rounded-md">0</span>
+              </div>
+              <button
+                onclick="clearAllSearchHistory()"
+                class="font-tech text-[11px] text-vermilion hover:underline uppercase"
+              >
+                CLEAR HISTORY
+              </button>
+            </div>
+            <div id="searchHistoryChips" class="flex flex-wrap gap-2"></div>
+
+            <!-- Quick Discovery Prompts -->
+            <div class="pt-3 border-t border-ink/15 flex flex-wrap items-center gap-1.5">
+              <span class="font-tech text-[10px] text-ink/55 uppercase mr-1">TRENDING QUERIES:</span>
+              <button onclick="quickSearch('Sabrina Carpenter')" class="px-2.5 py-1 bg-paper hover:bg-lime border border-ink rounded-lg font-tech text-[11px] transition-colors">SABRINA CARPENTER</button>
+              <button onclick="quickSearch('Fred again')" class="px-2.5 py-1 bg-paper hover:bg-lime border border-ink rounded-lg font-tech text-[11px] transition-colors">FRED AGAIN</button>
+              <button onclick="quickSearch('Frank Ocean')" class="px-2.5 py-1 bg-paper hover:bg-lime border border-ink rounded-lg font-tech text-[11px] transition-colors">FRANK OCEAN</button>
+              <button onclick="quickSearch('Arijit Singh')" class="px-2.5 py-1 bg-paper hover:bg-lime border border-ink rounded-lg font-tech text-[11px] transition-colors">ARIJIT SINGH</button>
+              <button onclick="quickSearch('Charli XCX')" class="px-2.5 py-1 bg-paper hover:bg-lime border border-ink rounded-lg font-tech text-[11px] transition-colors">CHARLI XCX</button>
+            </div>
+          </div>
+
+          <!-- Search Results Box -->
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm overflow-hidden">
+            <div class="px-5 py-4 bg-stone/70 border-b-2 border-ink flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span id="searchEngineBadge" class="font-tech text-[10px] px-2 py-0.5 bg-cobalt text-white border border-ink rounded-md uppercase">LIVE CATALOG</span>
+                <h2 id="searchResultsHeading" class="font-cyber font-black text-lg sm:text-xl uppercase mt-1">SEARCH REAL MUSIC</h2>
+              </div>
+              <span id="searchStatusCount" class="font-tech text-xs text-ink/65">READY</span>
+            </div>
+            <div id="searchResultsList" class="divide-y divide-ink/15 bg-surface">
+              <div class="p-10 text-center flex flex-col items-center gap-2">
+                <p class="font-cyber font-bold text-sm uppercase">FIND ANY SONG OR ARTIST</p>
+                <p class="font-tech text-xs text-ink/60 max-w-md">
+                  Type a track name in the top search bar or tap any recent search chip above to stream real audio previews.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 4: PLAYLISTS + DEDICATED LIKED SONGS PLAYLIST    -->
+        <!-- ===================================================== -->
+        <section id="view-playlists" class="hidden flex-col gap-5">
+          <!-- Playlists Overview Mode -->
+          <div id="playlistsOverview" class="flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="font-tech text-[10px] px-2 py-0.5 bg-lime border border-ink rounded-md uppercase">PERSONAL ARCHIVE</span>
+                <h2 class="font-cyber font-black text-2xl uppercase mt-1">PLAYLISTS &amp; LIKES</h2>
+              </div>
+              <button
+                onclick="openCreatePlaylistModal()"
+                class="px-4 py-2.5 bg-cobalt text-white border-2 border-ink rounded-xl shadow-brutal-xs hover:-translate-y-0.5 font-chakra font-bold text-xs tracking-wider transition-all"
+              >
+                + NEW PLAYLIST
+              </button>
+            </div>
+
+            <!-- Featured Liked Songs Playlist Banner -->
+            <div
+              onclick="openPlaylistDetail('liked')"
+              class="p-5 sm:p-6 bg-vermilion text-white border-2 border-ink rounded-2xl shadow-brutal cursor-pointer hover:-translate-y-0.5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-surface text-vermilion border-2 border-ink shadow-brutal-xs flex items-center justify-center text-3xl shrink-0">
+                  ♥
+                </div>
+                <div>
+                  <span class="font-tech text-[10px] px-2 py-0.5 bg-ink text-paper rounded-md uppercase">PINNED PLAYLIST</span>
+                  <h3 class="font-cyber font-black text-xl sm:text-2xl uppercase mt-1">LIKED SONGS</h3>
+                  <p id="likedPlaylistSummary" class="font-tech text-xs text-white/90 mt-0.5">0 SAVED TRACKS</p>
+                </div>
+              </div>
+              <button
+                onclick="event.stopPropagation(); playPlaylistById('liked')"
+                class="self-start sm:self-center px-5 py-2.5 bg-lime text-ink border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs tracking-wider"
+              >
+                ▶ PLAY LIKED
+              </button>
+            </div>
+
+            <!-- Custom Playlists Grid -->
+            <div class="flex flex-col gap-3">
+              <h3 class="font-chakra font-bold text-xs uppercase tracking-widest text-ink/60">YOUR CUSTOM PLAYLISTS</h3>
+              <div id="playlistsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+          </div>
+
+          <!-- Single Playlist Detail View (Liked Songs OR Custom Playlist) -->
+          <div id="playlistDetailView" class="hidden flex-col gap-4">
+            <button
+              onclick="closePlaylistDetail()"
+              class="self-start px-3 py-1.5 bg-surface hover:bg-stone border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs flex items-center gap-1.5"
+            >
+              ← ALL PLAYLISTS
+            </button>
+
+            <div id="playlistDetailHeader" class="bg-surface border-2 border-ink rounded-2xl shadow-brutal p-5 sm:p-6"></div>
+
+            <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm overflow-hidden">
+              <div id="playlistDetailTracks" class="divide-y divide-ink/15"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- VIEW 5: PREVIOUSLY PLAYED HISTORY                     -->
+        <!-- ===================================================== -->
+        <section id="view-history" class="hidden flex-col gap-5">
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-tech text-[10px] px-2 py-0.5 bg-lilac border border-ink rounded-md uppercase">LISTENING LOG</span>
+              <h2 class="font-cyber font-black text-2xl uppercase mt-1">PREVIOUSLY PLAYED</h2>
+              <p id="historyCountSub" class="font-tech text-xs text-ink/60 mt-0.5">0 TRACKS LOGGED</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="playHistoryAll()"
+                class="px-4 py-2 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs tracking-wider"
+              >
+                ▶ REPLAY ALL
+              </button>
+              <button
+                onclick="confirmClearPlayHistory()"
+                class="px-3.5 py-2 bg-paper hover:bg-vermilion hover:text-white border-2 border-ink rounded-xl font-chakra font-bold text-xs transition-colors"
+              >
+                CLEAR LOG
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm overflow-hidden">
+            <div id="playHistoryList" class="divide-y divide-ink/15"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- RIGHT INTERACTIVE SIDEBAR (Queue / History / Room)      -->
+      <!-- ======================================================= -->
+      <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-24">
+        <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-sm overflow-hidden flex flex-col max-h-[calc(100vh-12.5rem)]">
+          <!-- Deck Tabs -->
+          <div class="grid grid-cols-3 border-b-2 border-ink bg-stone/80 p-1.5 gap-1">
+            <button onclick="switchDeckTab('queue')" data-deck-tab="queue" class="deck-tab-btn py-2 rounded-xl border-2 border-ink bg-surface shadow-brutal-xs font-chakra font-bold text-[11px] tracking-wider transition-all">QUEUE</button>
+            <button onclick="switchDeckTab('recent')" data-deck-tab="recent" class="deck-tab-btn py-2 rounded-xl border-2 border-transparent hover:border-ink font-chakra font-bold text-[11px] tracking-wider transition-all">RECENT</button>
+            <button onclick="switchDeckTab('room')" data-deck-tab="room" class="deck-tab-btn py-2 rounded-xl border-2 border-transparent hover:border-ink font-chakra font-bold text-[11px] tracking-wider transition-all">ROOM</button>
+          </div>
+
+          <div class="p-4 overflow-y-auto flex-1">
+            <!-- TAB 1: UP NEXT QUEUE -->
+            <div id="deck-queue" class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-tech text-[10px] uppercase text-ink/60">NOW PLAYING</span>
+                <button onclick="switchView('playing')" class="font-tech text-[10px] text-cobalt hover:underline uppercase">STAGE ↗</button>
+              </div>
+              <div
+                onclick="switchView('playing')"
+                id="nowSpinningMini"
+                class="p-2.5 bg-lime/35 border-2 border-ink rounded-xl flex items-center gap-3 cursor-pointer hover:bg-lime/55 transition-colors"
+              ></div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-tech text-[10px] uppercase text-ink/60">UP NEXT (<span id="queueCountBadge">0</span>)</span>
+                <button onclick="shuffleQueue()" class="font-tech text-[10px] px-2 py-0.5 bg-stone hover:bg-lime border border-ink rounded-md transition-colors">SHUFFLE</button>
+              </div>
+              <div id="queueList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- TAB 2: MINI RECENTLY PLAYED -->
+            <div id="deck-recent" class="hidden flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-tech text-[10px] uppercase text-ink/60">LAST PLAYED</span>
+                <button onclick="switchView('history')" class="font-tech text-[10px] text-cobalt hover:underline uppercase">FULL LOG →</button>
+              </div>
+              <div id="miniRecentList" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- TAB 3: LISTENING ROOM -->
+            <div id="deck-room" class="hidden flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-tech text-[10px] uppercase text-ink/60">LIVE VIBE ROOM</span>
+                <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+              </div>
+
+              <div class="relative grid grid-cols-4 gap-1.5 bg-paper border-2 border-ink rounded-xl p-2">
+                <div id="floatingReactions" class="pointer-events-none absolute inset-0 overflow-visible z-20"></div>
+                <button onclick="triggerReaction('🔥', 'fire')" class="py-1.5 bg-surface border border-ink rounded-lg hover:-translate-y-0.5 flex flex-col items-center transition-all">
+                  <span class="text-sm">🔥</span>
+                  <span id="react-fire" class="font-tech text-[10px]">84</span>
+                </button>
+                <button onclick="triggerReaction('⚡', 'bolt')" class="py-1.5 bg-surface border border-ink rounded-lg hover:-translate-y-0.5 flex flex-col items-center transition-all">
+                  <span class="text-sm">⚡</span>
+                  <span id="react-bolt" class="font-tech text-[10px]">62</span>
+                </button>
+                <button onclick="triggerReaction('🛸', 'ufo')" class="py-1.5 bg-surface border border-ink rounded-lg hover:-translate-y-0.5 flex flex-col items-center transition-all">
+                  <span class="text-sm">🛸</span>
+                  <span id="react-ufo" class="font-tech text-[10px]">39</span>
+                </button>
+                <button onclick="triggerReaction('💿', 'disc')" class="py-1.5 bg-surface border border-ink rounded-lg hover:-translate-y-0.5 flex flex-col items-center transition-all">
+                  <span class="text-sm">💿</span>
+                  <span id="react-disc" class="font-tech text-[10px]">51</span>
+                </button>
+              </div>
+
+              <div id="vibeChatFeed" class="flex flex-col gap-2 max-h-52 overflow-y-auto pr-0.5"></div>
+
+              <form onsubmit="submitVibeMessage(event)" class="flex gap-1.5">
+                <input
+                  id="vibeInput"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Drop a vibe..."
+                  class="flex-1 px-3 py-2 bg-paper border-2 border-ink rounded-xl font-sans text-xs focus:outline-none focus:ring-2 focus:ring-cobalt"
+                />
+                <button type="submit" class="px-3 py-2 bg-ink text-paper border-2 border-ink rounded-xl font-chakra font-bold text-xs hover:bg-cobalt transition-colors">
+                  SEND
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PERSISTENT BOTTOM PLAYER DOCK                             -->
+    <!-- ========================================================= -->
+    <footer class="fixed bottom-14 lg:bottom-0 left-0 right-0 z-40 bg-surface border-t-2 border-ink px-3 sm:px-6 py-2.5">
+      <div class="max-w-[1540px] mx-auto grid grid-cols-12 items-center gap-2 sm:gap-4">
+
+        <!-- Left: Active Track (Click to Open Now Playing Stage) -->
+        <div class="col-span-7 sm:col-span-4 lg:col-span-3 flex items-center gap-2.5 min-w-0">
+          <button
+            onclick="switchView('playing')"
+            class="flex items-center gap-2.5 min-w-0 flex-1 text-left group focus:outline-none"
+            title="Open Full Now Playing Page"
+          >
+            <div id="playerCover" class="w-11 h-11 rounded-xl border-2 border-ink shadow-brutal-xs shrink-0 overflow-hidden bg-stone group-hover:-translate-y-0.5 transition-transform"></div>
+            <div class="min-w-0 flex-1">
+              <p id="playerTitle" class="font-chakra font-bold text-xs sm:text-sm truncate uppercase group-hover:text-cobalt transition-colors">STATIC IN THE SUBWAY</p>
+              <p id="playerArtist" class="font-tech text-[11px] text-ink/60 truncate">KAIRO.99</p>
+            </div>
+          </button>
+          <button
+            id="playerLikeBtn"
+            onclick="toggleLike(state.currentTrack)"
+            class="hidden sm:flex p-2 rounded-xl border-2 border-ink bg-paper hover:bg-vermilion/20 transition-colors shrink-0"
+            aria-label="Like current track"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Center: Transport & Scrubber -->
+        <div class="col-span-5 sm:col-span-5 lg:col-span-6 flex flex-col items-end sm:items-center gap-1.5">
+          <div class="flex items-center gap-1.5 sm:gap-3">
+            <button id="shuffleBtn" onclick="toggleShuffle()" class="hidden sm:flex p-1.5 rounded-lg border-2 border-transparent hover:border-ink transition-all" title="Shuffle">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" /><polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" /></svg>
+            </button>
+
+            <button onclick="prevTrack()" class="p-2 rounded-xl border-2 border-ink bg-paper hover:bg-stone transition-all" title="Previous">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" /></svg>
+            </button>
+
+            <button id="mainPlayBtn" onclick="togglePlayCurrent()" class="w-10 h-10 sm:w-11 sm:h-10 rounded-xl bg-lime border-2 border-ink shadow-brutal-xs hover:-translate-y-0.5 flex items-center justify-center transition-all" aria-label="Play or Pause">
+              <svg id="mainPlayIcon" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+            </button>
+
+            <button onclick="nextTrack()" class="p-2 rounded-xl border-2 border-ink bg-paper hover:bg-stone transition-all" title="Next">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" /></svg>
+            </button>
+
+            <button id="repeatBtn" onclick="toggleRepeat()" class="hidden sm:flex p-1.5 rounded-lg border-2 border-transparent hover:border-ink transition-all" title="Repeat">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><polyline points="7 23 3 19 7 15" /><path d="M21 13v2a4 4 0 0 1-4 4H3" /></svg>
+            </button>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2.5 w-full max-w-lg">
+            <span id="timeCurrent" class="font-tech text-[10px] w-8 text-right text-ink/70">0:00</span>
+            <div onclick="seekProgress(event)" class="relative flex-1 h-2.5 bg-stone border-2 border-ink rounded-full cursor-pointer overflow-hidden">
+              <div id="progressFill" class="h-full bg-cobalt w-0 transition-all duration-75"></div>
+            </div>
+            <span id="timeTotal" class="font-tech text-[10px] w-8 text-ink/70">0:30</span>
+          </div>
+        </div>
+
+        <!-- Right: Open Playing Page + Volume -->
+        <div class="hidden sm:flex sm:col-span-3 items-center justify-end gap-2">
+          <button
+            onclick="switchView('playing')"
+            class="hidden xl:flex px-2.5 py-1.5 rounded-xl border-2 border-ink bg-paper hover:bg-lilac font-tech text-[10px] uppercase transition-colors"
+          >
+            STAGE
+          </button>
+          <button onclick="toggleMute()" class="p-2 rounded-xl border-2 border-ink bg-paper hover:bg-stone transition-colors" aria-label="Mute">
+            <svg id="volIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </button>
+          <input id="volumeSlider" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" aria-label="Volume" class="w-20 lg:w-24 accent-ink cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Mobile Compact Progress Bar -->
+      <div class="sm:hidden mt-2 flex items-center gap-2">
+        <span id="timeCurrentMobile" class="font-tech text-[10px]">0:00</span>
+        <div onclick="seekProgress(event)" class="flex-1 h-2 bg-stone border border-ink rounded-full overflow-hidden cursor-pointer">
+          <div id="progressFillMobile" class="h-full bg-cobalt w-0"></div>
+        </div>
+        <span id="timeTotalMobile" class="font-tech text-[10px]">0:30</span>
+      </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION                                  -->
+    <!-- ========================================================= -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-paper border-t-2 border-ink grid grid-cols-5 gap-1 px-1.5 py-1.5" aria-label="Mobile Navigation">
+      <button onclick="switchView('discover')" data-mob-nav="discover" class="mob-nav-btn rounded-xl border-2 border-ink bg-lime font-chakra font-bold text-[10px] flex items-center justify-center">HOME</button>
+      <button onclick="switchView('playing')" data-mob-nav="playing" class="mob-nav-btn rounded-xl border-2 border-transparent font-chakra font-bold text-[10px] flex items-center justify-center">PLAYING</button>
+      <button onclick="switchView('search')" data-mob-nav="search" class="mob-nav-btn rounded-xl border-2 border-transparent font-chakra font-bold text-[10px] flex items-center justify-center">SEARCH</button>
+      <button onclick="switchView('playlists')" data-mob-nav="playlists" class="mob-nav-btn rounded-xl border-2 border-transparent font-chakra font-bold text-[10px] flex items-center justify-center">LISTS</button>
+      <button onclick="switchView('history')" data-mob-nav="history" class="mob-nav-btn rounded-xl border-2 border-transparent font-chakra font-bold text-[10px] flex items-center justify-center">HISTORY</button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- UNIVERSAL MODAL                                           -->
+  <!-- ========================================================= -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-surface border-2 border-ink rounded-2xl shadow-brutal-lg w-full max-w-md p-5 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-ink pb-3">
+        <h3 id="modalTitle" class="font-cyber font-black text-base uppercase">MODAL</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-lg border-2 border-ink bg-stone hover:bg-vermilion hover:text-white font-bold transition-colors">✕</button>
+      </div>
+      <div id="modalBody" class="flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    /* ============================================================
+       1. LOCAL SYNTH ORIGINALS & INSTAGRAM MUSIC TREND WAVES
+       ============================================================ */
+    const SYNTH_ORIGINALS = [
+      {
+        id: 'synth-01',
+        title: 'STATIC IN THE SUBWAY',
+        artist: 'KAIRO.99',
+        album: 'RAWFREQ SYNTH TAPE 01',
+        genre: 'BREAKBEAT',
+        source: 'SYNTH',
+        bpm: 132,
+        durationSec: 168,
+        listeners: 'RAWFREQ ORIGINAL',
+        trendVelocity: '↗ +92% EDITS',
+        accent: '#2D5BFF',
+        secondary: '#C9F22C',
+        pattern: 'grid',
+        desc: 'Built-in procedural breakbeat synth track. Plays 100% locally via Tone.js with live Lo-Fi, Slowed, and Sub-Bass DSP.',
+        synth: {
+          wave: 'sawtooth',
+          bass: ['F2', null, 'F2', 'G#2', null, 'C2', 'D#2', null, 'F2', null, 'G#2', 'F2', 'C3', null, 'D#2', 'C2'],
+          lead: ['C4', null, 'D#4', 'F4', null, 'G#4', null, 'G4', 'F4', null, 'D#4', null, 'C4', 'D#4', 'F4', null],
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1]
+        }
+      },
+      {
+        id: 'synth-02',
+        title: 'VELVET OVERDRIVE',
+        artist: 'MIRA // ZERO',
+        album: 'PAPER CUTS VOL. 2',
+        genre: 'HYPER-INDIE',
+        source: 'SYNTH',
+        bpm: 118,
+        durationSec: 192,
+        listeners: 'RAWFREQ ORIGINAL',
+        trendVelocity: '↗ +74% REELS',
+        accent: '#FF5A36',
+        secondary: '#E5DEFF',
+        pattern: 'rings',
+        desc: 'Fuzzy bedroom chords colliding with punchy glitch-pop drums generated live in your browser.',
+        synth: {
+          wave: 'triangle',
+          bass: ['C2', null, 'C2', null, 'G2', null, 'A2', null, 'F2', null, 'F2', null, 'G2', 'A2', 'G2', null],
+          lead: ['E4', 'G4', null, 'C5', 'B4', null, 'G4', 'E4', 'A4', null, 'G4', 'E4', 'D4', null, 'E4', 'G4'],
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0]
+        }
+      },
+      {
+        id: 'synth-03',
+        title: 'GHOST PROTOCOL',
+        artist: 'N1XON',
+        album: 'ARCHIVE.RAW',
+        genre: 'ALT-PHONK',
+        source: 'SYNTH',
+        bpm: 140,
+        durationSec: 156,
+        listeners: 'RAWFREQ ORIGINAL',
+        trendVelocity: '↗ +140% GYM',
+        accent: '#E5DEFF',
+        secondary: '#FF5A36',
+        pattern: 'diag',
+        desc: 'Heavy 808 glides paired with hypnotic square arpeggios and razor-tight hi-hat rolls.',
+        synth: {
+          wave: 'square',
+          bass: ['D2', null, 'D2', 'F2', null, 'D2', 'A1', null, 'A#1', null, 'A1', null, 'D2', 'F2', 'A1', null],
+          lead: ['A4', 'A4', null, 'D5', null, 'C5', 'A4', null, 'F4', null, 'G4', 'A4', null, 'D5', 'C5', 'A4'],
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
+          hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        }
+      },
+      {
+        id: 'synth-04',
+        title: 'CHROME PAPERWORK',
+        artist: 'ARCHIVE.04',
+        album: '2-STEP INDEX',
+        genre: 'UK GARAGE',
+        source: 'SYNTH',
+        bpm: 130,
+        durationSec: 184,
+        listeners: 'RAWFREQ ORIGINAL',
+        trendVelocity: '↗ +68% REELS',
+        accent: '#C9F22C',
+        secondary: '#111111',
+        pattern: 'blocks',
+        desc: 'Syncopated 2-step UK garage shuffle with bouncy bass plucks and crisp rimshot grooves.',
+        synth: {
+          wave: 'triangle',
+          bass: ['G2', null, null, 'A#2', null, 'C3', null, 'G2', null, 'F2', null, 'D#2', null, 'F2', 'G2', null],
+          lead: ['D5', null, 'A#4', 'G4', null, 'C5', null, 'A#4', 'G4', null, 'F4', 'G4', null, 'A#4', null, null],
+          kick: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1]
+        }
+      }
+    ];
+
+    /* Instagram Reels Music Trend Waves — dynamically rotated & queried live */
+    const IG_TREND_WAVES = [
+      {
+        id: 'ig-viral',
+        label: '🔥 VIRAL REELS',
+        heading: 'IG REELS VIRAL AUDIO',
+        badge: 'WAVE #01 // VIRAL REELS',
+        queries: ['Sabrina Carpenter', 'Billie Eilish', 'Charli XCX', 'SZA', 'The Weeknd'],
+        lfmTag: 'pop',
+        velocityPool: ['↗ +240% REELS', '↗ +198% AUDIO', '↗ +165% REELS', '↗ +142% VIRAL', '↗ +118% REELS']
+      },
+      {
+        id: 'ig-aesthetic',
+        label: '✨ AESTHETIC EDITS',
+        heading: 'AESTHETIC & PHOTO DUMP AUDIO',
+        badge: 'WAVE #02 // AESTHETIC EDITS',
+        queries: ['Frank Ocean', 'Tame Impala', 'Clairo', 'Cigarettes After Sex', 'Laufey'],
+        lfmTag: 'indie',
+        velocityPool: ['↗ +175% DUMPS', '↗ +154% EDITS', '↗ +132% REELS', '↗ +110% VIBE', '↗ +96% EDITS']
+      },
+      {
+        id: 'ig-desi',
+        label: '🇮🇳 DESI REELS',
+        heading: 'TRENDING DESI REELS AUDIO',
+        badge: 'WAVE #03 // DESI REELS',
+        queries: ['Anuv Jain', 'Diljit Dosanjh', 'AP Dhillon', 'Arijit Singh', 'Karan Aujla'],
+        lfmTag: 'indian',
+        velocityPool: ['↗ +310% REELS', '↗ +225% INDIA', '↗ +188% REELS', '↗ +160% TREND', '↗ +129% REELS']
+      },
+      {
+        id: 'ig-nightdrive',
+        label: '🚗 NIGHT DRIVE',
+        heading: 'LATE NIGHT REELS & TRANSITIONS',
+        badge: 'WAVE #04 // NIGHT DRIVE',
+        queries: ['Fred again', 'Travis Scott', 'Metro Boomin', 'Kavinsky', 'Chase Atlantic'],
+        lfmTag: 'electronic',
+        velocityPool: ['↗ +185% EDITS', '↗ +149% NIGHT', '↗ +128% CARS', '↗ +105% REELS', '↗ +89% VIBE']
+      },
+      {
+        id: 'ig-gym',
+        label: '⚡ GYM & PHONK',
+        heading: 'HIGH-BPM PHONK & GYM REELS',
+        badge: 'WAVE #05 // PHONK EDITS',
+        queries: ['Kordhell', 'Playboi Carti', 'Daft Punk', 'Skrillex', 'Interworld'],
+        lfmTag: 'phonk',
+        velocityPool: ['↗ +215% GYM', '↗ +180% PHONK', '↗ +144% EDITS', '↗ +121% REELS', '↗ +98% BPM']
+      },
+      {
+        id: 'lfm-global',
+        label: '🌐 GLOBAL CHARTS',
+        heading: 'GLOBAL CHARTS // LAST.FM',
+        badge: 'GLOBAL // CHART SYNC',
+        queries: ['Top Hits 2026', 'Global Viral Pop', 'Alternative Hits'],
+        lfmTag: 'TOP',
+        velocityPool: ['★ #01 CHART', '★ #02 CHART', '★ #03 CHART', '★ TOP 10', '★ RISING']
+      },
+      {
+        id: 'synth-lab',
+        label: '🎛️ RAWFREQ SYNTH',
+        heading: 'RAWFREQ SYNTH ORIGINALS',
+        badge: 'LOCAL // TONE.JS ENGINE',
+        queries: [],
+        lfmTag: 'SYNTH',
+        velocityPool: ['SYNTH LIVE']
+      }
+    ];
+
+    const ACCENT_CYCLE = ['#2D5BFF', '#FF5A36', '#C9F22C', '#E5DEFF', '#FFB800', '#B8F7D4'];
+    const PATTERN_CYCLE = ['grid', 'rings', 'blocks', 'diag'];
+
+    /* ============================================================
+       2. PERSISTENT STATE (LocalStorage Backed)
+       ============================================================ */
+    const STORAGE_KEYS = {
+      apiKey: 'rawfreq_lastfm_key',
+      liked: 'rawfreq_liked_v4',
+      playlists: 'rawfreq_playlists_v4',
+      searchHistory: 'rawfreq_search_history_v4',
+      playHistory: 'rawfreq_play_history_v4'
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    const defaultPlaylists = [
+      {
+        id: 'pl-late-night',
+        name: 'LATE NIGHT CODE',
+        desc: 'High-focus breakbeats & night drive edits',
+        color: '#C9F22C',
+        tracks: [SYNTH_ORIGINALS[0], SYNTH_ORIGINALS[3]]
+      },
+      {
+        id: 'pl-reels-saves',
+        name: 'IG REELS ROTATION',
+        desc: 'Saved trending sounds & viral hooks',
+        color: '#2D5BFF',
+        tracks: [SYNTH_ORIGINALS[1]]
+      }
+    ];
+
+    const state = {
+      lastFmApiKey: '',
+      activeView: 'discover',
+      activeDeckTab: 'queue',
+      activeTrendId: 'ig-viral',
+      trendQueryRotationIdx: 0,
+      autoTrendShift: true,
+      activePlaylistDetailId: null, // 'liked' or custom playlist id
+      feedTracks: [...SYNTH_ORIGINALS],
+      searchResults: [],
+      searchQuery: '',
+      isLoadingFeed: false,
+      isSearching: false,
+      isLoadingRecs: false,
+      currentTrack: SYNTH_ORIGINALS[0],
+      playbackEngine: 'SYNTH',
+      isPlaying: false,
+      elapsedSec: 0,
+      durationSec: 168,
+      volume: 80,
+      isMuted: false,
+      shuffle: false,
+      repeat: false,
+      monoMode: false,
+      fx: { lofi: false, halftime: false, bass: false },
+      likedTracks: safeLoadJSON(STORAGE_KEYS.liked, [SYNTH_ORIGINALS[0]]),
+      playlists: safeLoadJSON(STORAGE_KEYS.playlists, defaultPlaylists),
+      searchHistory: safeLoadJSON(STORAGE_KEYS.searchHistory, ['Frank Ocean', 'Fred again', 'Sabrina Carpenter']),
+      playHistory: safeLoadJSON(STORAGE_KEYS.playHistory, []),
+      recommendationsCache: new Map(),
+      currentRecommendations: [],
+      queue: [...SYNTH_ORIGINALS.slice(1)],
+      reactions: { fire: 84, bolt: 62, ufo: 39, disc: 51 },
+      chatMessages: [
+        { user: 'NOVA.09', text: 'ig reels wave switcher on homepage is clean', time: '2M' },
+        { user: 'SYNTH_KID', text: 'open PLAYING stage to see live track recommendations', time: '1M' },
+        { user: 'VEX_ARCH', text: 'try SLOWED 0.82X on any streamed track', time: 'NOW' }
+      ],
+      trackRegistry: new Map(),
+      activePlayToken: 0
+    };
+
+    try {
+      state.lastFmApiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+    } catch (e) {}
+
+    function registerTracks(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(t => {
+        if (t && t.id) state.trackRegistry.set(t.id, t);
+      });
+    }
+
+    registerTracks(SYNTH_ORIGINALS);
+    registerTracks(state.likedTracks);
+    registerTracks(state.playHistory);
+    state.playlists.forEach(p => registerTracks(p.tracks));
+
+    function persistLibrary() {
+      safeSaveJSON(STORAGE_KEYS.liked, state.likedTracks);
+      safeSaveJSON(STORAGE_KEYS.playlists, state.playlists);
+      safeSaveJSON(STORAGE_KEYS.searchHistory, state.searchHistory);
+      safeSaveJSON(STORAGE_KEYS.playHistory, state.playHistory);
+    }
+
+    /* ============================================================
+       3. LAST.FM API + REAL AUDIO PREVIEW CATALOG BRIDGE
+       ============================================================ */
+    const LASTFM_BASE = 'https://ws.audioscrobbler.com/2.0/';
+
+    async function callLastFm(method, params = {}) {
+      if (!state.lastFmApiKey) throw new Error('No Last.fm API key');
+      const query = new URLSearchParams({
+        method,
+        api_key: state.lastFmApiKey,
+        format: 'json',
+        ...params
+      });
+      const res = await fetch(`${LASTFM_BASE}?${query.toString()}`);
+      if (!res.ok) throw new Error(`Last.fm HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.message || `Last.fm Error #${data.error}`);
+      return data;
+    }
+
+    function formatCompactNum(n) {
+      const num = Number(n);
+      if (!num || isNaN(num)) return '';
+      if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+      return String(num);
+    }
+
+    function isLastFmPlaceholderImg(url) {
+      return !url || url.includes('2a96cbd8b46e442fc41c2b86b821562f');
+    }
+
+    function normalizeLastFmTrack(item, idx, fallbackGenre = 'LAST.FM', velocity = '★ LAST.FM') {
+      const artistName = typeof item.artist === 'string' ? item.artist : (item.artist?.name || 'UNKNOWN ARTIST');
+      const titleName = item.name || 'UNTITLED';
+      const rawImgs = Array.isArray(item.image) ? item.image : [];
+      const bestImgObj = rawImgs.slice().reverse().find(img => img['#text'] && !isLastFmPlaceholderImg(img['#text']));
+      const id = 'lfm-' + btoa(unescape(encodeURIComponent(`${artistName}::${titleName}`))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 18);
+
+      return {
+        id,
+        title: titleName,
+        artist: artistName,
+        album: item.album?.title || 'LAST.FM ARCHIVE',
+        genre: fallbackGenre.toUpperCase(),
+        source: 'LAST.FM',
+        listeners: item.listeners ? `${formatCompactNum(item.listeners)} LISTENERS` : 'LAST.FM',
+        trendVelocity: velocity,
+        url: item.url || `https://www.last.fm/search?q=${encodeURIComponent(artistName + ' ' + titleName)}`,
+        artwork: bestImgObj ? bestImgObj['#text'] : '',
+        previewUrl: '',
+        durationSec: 30,
+        accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
+        secondary: ACCENT_CYCLE[(idx + 2) % ACCENT_CYCLE.length],
+        pattern: PATTERN_CYCLE[idx % PATTERN_CYCLE.length],
+        desc: `Synced live from Last.fm (${item.listeners ? formatCompactNum(item.listeners) + ' global listeners' : 'global catalog'}) with matched audio preview.`
+      };
+    }
+
+    async function searchAudioCatalog(term, limit = 14, velocityPool = []) {
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=${limit}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Audio catalog unavailable');
+      const data = await res.json();
+      const items = Array.isArray(data.results) ? data.results : [];
+      return items
+        .filter(it => it.previewUrl)
+        .map((it, idx) => ({
+          id: `itm-${it.trackId}`,
+          title: it.trackName || 'UNTITLED',
+          artist: it.artistName || 'UNKNOWN ARTIST',
+          album: it.collectionName || 'SINGLE',
+          genre: (it.primaryGenreName || 'MUSIC').toUpperCase(),
+          source: 'STREAM',
+          listeners: it.releaseDate ? it.releaseDate.slice(0, 4) : 'PREVIEW',
+          trendVelocity: velocityPool.length ? velocityPool[idx % velocityPool.length] : '↗ TRENDING',
+          url: it.trackViewUrl || `https://www.last.fm/search?q=${encodeURIComponent(it.artistName + ' ' + it.trackName)}`,
+          artwork: it.artworkUrl100 ? it.artworkUrl100.replace('100x100bb', '600x600bb') : '',
+          previewUrl: it.previewUrl,
+          durationSec: 30,
+          accent: ACCENT_CYCLE[idx % ACCENT_CYCLE.length],
+          secondary: ACCENT_CYCLE[(idx + 2) % ACCENT_CYCLE.length],
+          pattern: PATTERN_CYCLE[idx % PATTERN_CYCLE.length],
+          desc: `30-second high-definition preview from "${it.collectionName || 'Single'}" (${it.primaryGenreName || 'Music'}).`
+        }));
+    }
+
+    async function hydrateTrackForPlayback(track) {
+      if (!track || track.source === 'SYNTH') return track;
+      const tasks = [];
+
+      if (!track.previewUrl) {
+        tasks.push(
+          searchAudioCatalog(`${track.artist} ${track.title}`, 3)
+            .then(matches => {
+              if (matches.length > 0) {
+                const best = matches[0];
+                track.previewUrl = best.previewUrl;
+                if (!track.artwork && best.artwork) track.artwork = best.artwork;
+                if ((!track.album || track.album === 'LAST.FM ARCHIVE') && best.album) track.album = best.album;
+                if (best.genre && (track.genre === 'LAST.FM' || track.genre === 'GLOBAL CHART')) track.genre = best.genre;
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (state.lastFmApiKey && !track._lfmHydrated) {
+        tasks.push(
+          callLastFm('track.getInfo', { artist: track.artist, track: track.title, autocorrect: 1 })
+            .then(data => {
+              const info = data.track;
+              if (!info) return;
+              track._lfmHydrated = true;
+              if (info.listeners) track.listeners = `${formatCompactNum(info.listeners)} LISTENERS`;
+              if (info.url) track.url = info.url;
+              if (info.album?.title) track.album = info.album.title;
+              if (info.wiki?.summary) {
+                const clean = info.wiki.summary.replace(/<a\b[^>]*>.*?<\/a>/gi, '').replace(/<[^>]+>/g, '').trim();
+                if (clean) track.desc = clean;
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (tasks.length) await Promise.all(tasks);
+      state.trackRegistry.set(track.id, track);
+      return track;
+    }
+
+    /* ============================================================
+       4. INSTAGRAM MUSIC TREND ENGINE (DYNAMIC HOMEPAGE UPDATES)
+       ============================================================ */
+    let autoTrendInterval = null;
+
+    async function loadInstagramTrendWave(waveId, rotateSeed = false) {
+      const wave = IG_TREND_WAVES.find(w => w.id === waveId) || IG_TREND_WAVES[0];
+      state.activeTrendId = wave.id;
+      if (rotateSeed) state.trendQueryRotationIdx++;
+
+      renderTrendFilters();
+      document.getElementById('feedHeading').textContent = wave.heading;
+      document.getElementById('igWaveTag').textContent = wave.badge;
+      document.getElementById('igLastUpdated').textContent = `SYNCED ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      if (wave.id === 'synth-lab') {
+        state.feedTracks = [...SYNTH_ORIGINALS];
+        document.getElementById('feedSourcePill').textContent = 'TONE.JS';
+        renderDiscoverTrackList();
+        return;
+      }
+
+      state.isLoadingFeed = true;
+      renderDiscoverTrackList();
+
+      try {
+        let fetched = [];
+
+        if (wave.id === 'lfm-global' && state.lastFmApiKey) {
+          const data = await callLastFm('chart.gettoptracks', { limit: 12 });
+          const raw = data.tracks?.track || [];
+          fetched = raw.map((item, idx) => normalizeLastFmTrack(item, idx, 'GLOBAL CHART', wave.velocityPool[idx % wave.velocityPool.length]));
+          document.getElementById('feedSourcePill').textContent = 'LAST.FM LIVE';
+          // Quietly resolve covers for top 4
+          fetched.slice(0, 4).forEach(async (t) => {
+            await hydrateTrackForPlayback(t);
+            renderDiscoverTrackList();
+          });
+        } else {
+          // Pick 2 trending artists/queries from this IG trend wave based on rotation index so homepage genuinely refreshes!
+          const qCount = wave.queries.length;
+          const q1 = wave.queries[state.trendQueryRotationIdx % qCount];
+          const q2 = wave.queries[(state.trendQueryRotationIdx + 1) % qCount];
+          const [res1, res2] = await Promise.all([
+            searchAudioCatalog(q1, 6, wave.velocityPool).catch(() => []),
+            searchAudioCatalog(q2, 6, wave.velocityPool).catch(() => [])
+          ]);
+
+          // Interleave cleanly and deduplicate by title
+          const seen = new Set();
+          const interleaved = [];
+          const maxLen = Math.max(res1.length, res2.length);
+          for (let i = 0; i < maxLen; i++) {
+            for (const item of [res1[i], res2[i]]) {
+              if (!item) continue;
+              const key = `${item.title.toLowerCase()}::${item.artist.toLowerCase()}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                interleaved.push(item);
+              }
+            }
+          }
+          fetched = interleaved.slice(0, 12);
+          document.getElementById('feedSourcePill').textContent = 'IG TREND SYNC';
+        }
+
+        if (fetched.length) {
+          registerTracks(fetched);
+          state.feedTracks = fetched;
+          // If nothing is actively playing yet, spotlight the top trending IG audio on the hero card
+          if (!state.isPlaying && state.playHistory.length === 0) {
+            state.currentTrack = fetched[0];
+            state.queue = fetched.slice(1, 6);
+            updateHeroAndPlayer();
+            renderQueue();
+          }
+        } else {
+          state.feedTracks = [...SYNTH_ORIGINALS];
+        }
+      } catch (err) {
+        console.warn('Trend load error:', err);
+        state.feedTracks = [...SYNTH_ORIGINALS];
+        document.getElementById('feedSourcePill').textContent = 'LOCAL SYNTH';
+      } finally {
+        state.isLoadingFeed = false;
+        renderDiscoverTrackList();
+      }
+    }
+
+    function syncNextInstagramTrend() {
+      const igWaves = IG_TREND_WAVES.filter(w => w.id !== 'synth-lab');
+      const idx = igWaves.findIndex(w => w.id === state.activeTrendId);
+      const nextWave = igWaves[(idx + 1) % igWaves.length];
+      loadInstagramTrendWave(nextWave.id, true);
+      showToast(`IG TREND SHIFTED → ${nextWave.label}`, 'lime');
+    }
+
+    function toggleAutoTrendShift() {
+      state.autoTrendShift = !state.autoTrendShift;
+      document.getElementById('autoShiftBtn').textContent = state.autoTrendShift ? 'AUTO-SYNC: ON' : 'AUTO-SYNC: OFF';
+      setupAutoTrendTimer();
+      showToast(state.autoTrendShift ? 'IG TREND AUTO-SYNC ENABLED' : 'IG TREND AUTO-SYNC PAUSED');
+    }
+
+    function setupAutoTrendTimer() {
+      clearInterval(autoTrendInterval);
+      if (state.autoTrendShift) {
+        // Gently refresh IG trend wave every 90 seconds when user is on homepage
+        autoTrendInterval = setInterval(() => {
+          if (state.activeView === 'discover' && !state.isLoadingFeed) {
+            loadInstagramTrendWave(state.activeTrendId, true);
+          }
+        }, 90000);
+      }
+    }
+
+    /* ============================================================
+       5. NOW PLAYING RECOMMENDATIONS ENGINE
+       ============================================================ */
+    async function fetchRecommendationsForTrack(track, forceRefresh = false) {
+      if (!track) return;
+      if (!forceRefresh && state.recommendationsCache.has(track.id)) {
+        state.currentRecommendations = state.recommendationsCache.get(track.id);
+        renderRecommendations();
+        return;
+      }
+
+      state.isLoadingRecs = true;
+      renderRecommendations();
+
+      try {
+        let recs = [];
+
+        if (state.lastFmApiKey && track.source !== 'SYNTH') {
+          const data = await callLastFm('track.getSimilar', {
+            artist: track.artist,
+            track: track.title,
+            limit: 8,
+            autocorrect: 1
+          }).catch(() => null);
+
+          const rawSimilar = data?.similartracks?.track || [];
+          if (rawSimilar.length) {
+            recs = rawSimilar.slice(0, 6).map((item, idx) =>
+              normalizeLastFmTrack(item, idx, 'SIMILAR VIBE', '★ MATCHED')
+            );
+            // Resolve artwork/previews in parallel
+            await Promise.all(recs.map(r => hydrateTrackForPlayback(r)));
+          }
+        }
+
+        // Catalog-based recommendation engine (works with or without Last.fm key)
+        if (recs.length < 4) {
+          const queryA = track.source === 'SYNTH' ? 'electronic breakbeat' : track.artist;
+          const queryB = track.genre && track.genre !== 'MUSIC' ? `${track.genre} hits` : 'indie pop hits';
+          const [artistMatches, genreMatches] = await Promise.all([
+            searchAudioCatalog(queryA, 8).catch(() => []),
+            searchAudioCatalog(queryB, 8).catch(() => [])
+          ]);
+
+          const pool = [...artistMatches, ...genreMatches];
+          const seen = new Set([track.title.toLowerCase()]);
+          const filtered = [];
+          for (const item of pool) {
+            const k = item.title.toLowerCase();
+            if (!seen.has(k) && item.id !== track.id) {
+              seen.add(k);
+              item.trendVelocity = item.artist.toLowerCase() === track.artist.toLowerCase() ? 'SAME ARTIST' : 'SIMILAR VIBE';
+              filtered.push(item);
+            }
+            if (filtered.length >= 6) break;
+          }
+          recs = [...recs, ...filtered].slice(0, 6);
+        }
+
+        if (!recs.length) {
+          recs = SYNTH_ORIGINALS.filter(t => t.id !== track.id);
+        }
+
+        registerTracks(recs);
+        state.recommendationsCache.set(track.id, recs);
+        state.currentRecommendations = recs;
+      } catch (err) {
+        state.currentRecommendations = SYNTH_ORIGINALS.filter(t => t.id !== track.id);
+      } finally {
+        state.isLoadingRecs = false;
+        renderRecommendations();
+      }
+    }
+
+    /* ============================================================
+       6. SEARCH & PERSISTENT SEARCH HISTORY
+       ============================================================ */
+    let searchDebounceTimer = null;
+
+    function addSearchHistory(term) {
+      const clean = term.trim();
+      if (!clean) return;
+      state.searchHistory = [
+        clean,
+        ...state.searchHistory.filter(q => q.toLowerCase() !== clean.toLowerCase())
+      ].slice(0, 12);
+      persistLibrary();
+      renderSearchHistoryUI();
+    }
+
+    function removeSearchHistoryItem(term, event) {
+      if (event) event.stopPropagation();
+      state.searchHistory = state.searchHistory.filter(q => q !== term);
+      persistLibrary();
+      renderSearchHistoryUI();
+    }
+
+    function clearAllSearchHistory() {
+      state.searchHistory = [];
+      persistLibrary();
+      renderSearchHistoryUI();
+      showToast('SEARCH HISTORY CLEARED');
+    }
+
+    function openSearchDropdown() {
+      if (!state.searchHistory.length) return;
+      renderSearchHistoryUI();
+      document.getElementById('searchHistoryDropdown').classList.remove('hidden');
+    }
+
+    function closeSearchDropdown() {
+      document.getElementById('searchHistoryDropdown').classList.add('hidden');
+    }
+
+    function handleSearchTyping(val) {
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val.trim());
+      clearTimeout(searchDebounceTimer);
+      if (!val.trim()) {
+        openSearchDropdown();
+        return;
+      }
+      searchDebounceTimer = setTimeout(() => {
+        executeLiveSearch(val.trim(), false);
+      }, 500);
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      clearTimeout(searchDebounceTimer);
+      const val = document.getElementById('globalSearchInput').value.trim();
+      if (!val) {
+        switchView('search');
+        return;
+      }
+      closeSearchDropdown();
+      executeLiveSearch(val, true);
+    }
+
+    function quickSearch(term) {
+      const input = document.getElementById('globalSearchInput');
+      input.value = term;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      closeSearchDropdown();
+      executeLiveSearch(term, true);
+    }
+
+    function clearSearchInput() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('globalSearchInput').focus();
+    }
+
+    async function executeLiveSearch(query, recordHistory = true) {
+      state.searchQuery = query;
+      if (recordHistory) addSearchHistory(query);
+      if (state.activeView !== 'search') switchView('search');
+
+      state.isSearching = true;
+      document.getElementById('searchResultsHeading').textContent = `RESULTS FOR "${query.toUpperCase()}"`;
+      document.getElementById('searchStatusCount').textContent = 'SEARCHING...';
+      renderSearchResults();
+
+      try {
+        let results = [];
+        if (state.lastFmApiKey) {
+          document.getElementById('searchEngineBadge').textContent = 'LAST.FM + AUDIO BRIDGE';
+          const data = await callLastFm('track.search', { track: query, limit: 14 });
+          const raw = data.results?.trackmatches?.track || [];
+          results = raw.map((item, idx) => normalizeLastFmTrack(item, idx, 'LAST.FM'));
+
+          const catalogBoost = await searchAudioCatalog(query, 10).catch(() => []);
+          results.forEach(lfmTrack => {
+            const matched = catalogBoost.find(c =>
+              c.title.toLowerCase().includes(lfmTrack.title.toLowerCase().slice(0, 10)) ||
+              lfmTrack.title.toLowerCase().includes(c.title.toLowerCase().slice(0, 10))
+            );
+            if (matched) {
+              lfmTrack.previewUrl = matched.previewUrl;
+              if (!lfmTrack.artwork) lfmTrack.artwork = matched.artwork;
+              lfmTrack.album = matched.album;
+              lfmTrack.genre = matched.genre;
+            }
+          });
+        } else {
+          document.getElementById('searchEngineBadge').textContent = 'LIVE AUDIO CATALOG';
+          results = await searchAudioCatalog(query, 14);
+        }
+
+        const synthMatches = SYNTH_ORIGINALS.filter(t =>
+          t.title.toLowerCase().includes(query.toLowerCase()) ||
+          t.artist.toLowerCase().includes(query.toLowerCase())
+        );
+
+        const combined = [...results, ...synthMatches];
+        registerTracks(combined);
+        state.searchResults = combined;
+        document.getElementById('searchStatusCount').textContent = `${combined.length} TRACKS FOUND`;
+      } catch (err) {
+        showToast(`SEARCH ERROR: ${err.message}`, 'vermilion');
+        state.searchResults = [];
+        document.getElementById('searchStatusCount').textContent = 'SEARCH FAILED';
+      } finally {
+        state.isSearching = false;
+        renderSearchResults();
+      }
+    }
+
+    /* ============================================================
+       7. PREVIOUSLY PLAYED HISTORY TRACKING
+       ============================================================ */
+    function recordPlayHistory(track) {
+      if (!track || !track.id) return;
+      const entry = {
+        ...track,
+        playedAt: Date.now()
+      };
+      state.playHistory = [
+        entry,
+        ...state.playHistory.filter(t => t.id !== track.id)
+      ].slice(0, 40);
+      registerTracks([entry]);
+      persistLibrary();
+      renderPlayHistoryUI();
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return 'RECENT';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return 'JUST NOW';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}M AGO`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}H AGO`;
+      return `${Math.floor(diffSec / 86400)}D AGO`;
+    }
+
+    function playHistoryAll() {
+      if (!state.playHistory.length) {
+        showToast('NO LISTENING HISTORY YET');
+        return;
+      }
+      state.queue = state.playHistory.slice(1);
+      selectAndPlayTrack(state.playHistory[0]);
+      showToast('REPLAYING RECENT HISTORY', 'lime');
+    }
+
+    function confirmClearPlayHistory() {
+      if (!state.playHistory.length) return;
+      openModal('CLEAR LISTENING HISTORY', `
+        <p class="text-sm text-ink/80">Remove all <strong>${state.playHistory.length}</strong> songs from your Previously Played log?</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal()" class="px-4 py-2 bg-stone border-2 border-ink rounded-xl font-chakra font-bold text-xs">CANCEL</button>
+          <button onclick="clearPlayHistoryConfirmed()" class="px-4 py-2 bg-vermilion text-white border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs">CLEAR LOG</button>
+        </div>
+      `);
+    }
+
+    function clearPlayHistoryConfirmed() {
+      state.playHistory = [];
+      persistLibrary();
+      closeModal();
+      renderPlayHistoryUI();
+      showToast('PLAY HISTORY CLEARED');
+    }
+
+    /* ============================================================
+       8. HYBRID AUDIO ENGINE (HTML5 STREAM + TONE.JS SYNTH)
+       ============================================================ */
+    const streamAudioEl = document.getElementById('streamAudio');
+
+    const synthEngine = {
+      initialized: false,
+      bassSynth: null, leadSynth: null, kickSynth: null, snareSynth: null, hatSynth: null,
+      filter: null, eq: null, masterVol: null, analyser: null, sequence: null,
+
+      async init() {
+        if (this.initialized) return true;
+        try {
+          if (typeof Tone === 'undefined') return false;
+          await Tone.start();
+          this.analyser = new Tone.Analyser('fft', 32);
+          this.masterVol = new Tone.Volume(-4).connect(this.analyser);
+          this.analyser.toDestination();
+
+          this.eq = new Tone.EQ3({ low: 0, mid: 0, high: 0 }).connect(this.masterVol);
+          this.filter = new Tone.Filter({ frequency: 18000, type: 'lowpass', rolloff: -12 }).connect(this.eq);
+
+          this.bassSynth = new Tone.MonoSynth({
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.01, decay: 0.18, sustain: 0.25, release: 0.2 }
+          }).connect(this.filter);
+          this.bassSynth.volume.value = -6;
+
+          this.leadSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.015, decay: 0.22, sustain: 0.15, release: 0.35 }
+          }).connect(this.filter);
+          this.leadSynth.volume.value = -10;
+
+          this.kickSynth = new Tone.MembraneSynth({ pitchDecay: 0.04, octaves: 5, oscillator: { type: 'sine' } }).connect(this.filter);
+          this.kickSynth.volume.value = -3;
+
+          this.snareSynth = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.002, decay: 0.14, sustain: 0 } }).connect(this.filter);
+          this.snareSynth.volume.value = -11;
+
+          this.hatSynth = new Tone.MetalSynth({ frequency: 280, envelope: { attack: 0.001, decay: 0.045, release: 0.01 } }).connect(this.filter);
+          this.hatSynth.volume.value = -20;
+
+          this.initialized = true;
+          this.applyVolume();
+          this.applyFx();
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+
+      async start(track) {
+        const ready = await this.init();
+        if (!ready || !track.synth) return;
+        if (this.sequence) {
+          this.sequence.stop();
+          this.sequence.dispose();
+          this.sequence = null;
+        }
+        this.leadSynth.set({ oscillator: { type: track.synth.wave || 'triangle' } });
+        Tone.Transport.bpm.value = state.fx.halftime ? Math.round((track.bpm || 128) * 0.78) : (track.bpm || 128);
+
+        const steps = Array.from({ length: 16 }, (_, i) => i);
+        this.sequence = new Tone.Sequence((time, step) => {
+          const s = track.synth;
+          if (s.kick[step]) this.kickSynth.triggerAttackRelease('C1', '8n', time);
+          if (s.snare[step]) this.snareSynth.triggerAttackRelease('16n', time);
+          if (s.hat[step]) this.hatSynth.triggerAttackRelease('32n', time);
+          if (s.bass[step]) this.bassSynth.triggerAttackRelease(s.bass[step], '16n', time);
+          if (s.lead[step]) this.leadSynth.triggerAttackRelease(s.lead[step], '16n', time);
+        }, steps, '16n');
+
+        this.sequence.start(0);
+        if (Tone.Transport.state !== 'started') Tone.Transport.start('+0.05');
+      },
+
+      stop() {
+        if (!this.initialized) return;
+        try { Tone.Transport.pause(); } catch (e) {}
+      },
+
+      applyVolume() {
+        if (!this.initialized || !this.masterVol) return;
+        if (state.isMuted || state.volume === 0) {
+          this.masterVol.mute = true;
+        } else {
+          this.masterVol.mute = false;
+          this.masterVol.volume.rampTo(-34 + (state.volume / 100) * 34, 0.08);
+        }
+      },
+
+      applyFx() {
+        if (!this.initialized) return;
+        try {
+          this.filter.frequency.rampTo(state.fx.lofi ? 1150 : 18000, 0.15);
+          this.eq.low.rampTo(state.fx.bass ? 7 : 0, 0.15);
+          if (state.currentTrack?.bpm) {
+            Tone.Transport.bpm.rampTo(state.fx.halftime ? Math.round(state.currentTrack.bpm * 0.78) : state.currentTrack.bpm, 0.2);
+          }
+        } catch (e) {}
+      },
+
+      getSpectrum() {
+        if (this.initialized && this.analyser && state.isPlaying && state.playbackEngine === 'SYNTH') {
+          return this.analyser.getValue();
+        }
+        return null;
+      }
+    };
+
+    streamAudioEl.addEventListener('timeupdate', () => {
+      if (state.playbackEngine === 'STREAM') {
+        state.elapsedSec = streamAudioEl.currentTime || 0;
+        if (streamAudioEl.duration && isFinite(streamAudioEl.duration)) {
+          state.durationSec = streamAudioEl.duration;
+        }
+        updateProgressUI();
+      }
+    });
+
+    streamAudioEl.addEventListener('ended', () => {
+      if (state.playbackEngine !== 'STREAM') return;
+      if (state.repeat) {
+        streamAudioEl.currentTime = 0;
+        streamAudioEl.play().catch(() => {});
+      } else {
+        nextTrack();
+      }
+    });
+
+    function applyGlobalVolume() {
+      streamAudioEl.muted = state.isMuted || state.volume === 0;
+      streamAudioEl.volume = Math.max(0, Math.min(1, state.volume / 100));
+      synthEngine.applyVolume();
+    }
+
+    function applyPlaybackRate() {
+      const rate = state.fx.halftime ? 0.82 : 1.0;
+      streamAudioEl.playbackRate = rate;
+      if ('preservesPitch' in streamAudioEl) streamAudioEl.preservesPitch = false;
+      const readout = document.getElementById('stageRateReadout');
+      if (readout) readout.textContent = `${rate.toFixed(2)}X SPEED`;
+      synthEngine.applyFx();
+    }
+
+    async function selectAndPlayTrackById(trackId, openStage = false) {
+      const track = state.trackRegistry.get(trackId);
+      if (!track) return;
+      await selectAndPlayTrack(track, openStage);
+    }
+
+    async function selectAndPlayTrack(track, openStage = false) {
+      const playToken = ++state.activePlayToken;
+      streamAudioEl.pause();
+      synthEngine.stop();
+
+      state.currentTrack = track;
+      state.elapsedSec = 0;
+      state.isPlaying = false;
+      updateAllUI();
+      if (openStage) switchView('playing');
+
+      if (track.source !== 'SYNTH') {
+        await hydrateTrackForPlayback(track);
+        if (playToken !== state.activePlayToken) return;
+      }
+
+      if (track.source === 'SYNTH') {
+        state.playbackEngine = 'SYNTH';
+        state.durationSec = track.durationSec || 168;
+        state.isPlaying = true;
+        await synthEngine.start(track);
+        recordPlayHistory(track);
+      } else if (track.previewUrl) {
+        state.playbackEngine = 'STREAM';
+        state.durationSec = 30;
+        streamAudioEl.src = track.previewUrl;
+        applyGlobalVolume();
+        applyPlaybackRate();
+        try {
+          await streamAudioEl.play();
+          if (playToken !== state.activePlayToken) return;
+          state.isPlaying = true;
+          recordPlayHistory(track);
+        } catch (err) {
+          state.isPlaying = false;
+          showToast('TAP PLAY TO START STREAM', 'cobalt');
+        }
+      } else {
+        state.playbackEngine = 'STREAM';
+        state.isPlaying = false;
+        showToast('NO PREVIEW STREAM FOUND FOR THIS TRACK', 'vermilion');
+      }
+
+      updateAllUI();
+      fetchRecommendationsForTrack(track);
+    }
+
+    async function togglePlayCurrent() {
+      const track = state.currentTrack;
+      if (!track) return;
+
+      if (state.isPlaying) {
+        state.isPlaying = false;
+        streamAudioEl.pause();
+        synthEngine.stop();
+        updateAllUI();
+        return;
+      }
+
+      if (track.source === 'SYNTH') {
+        state.playbackEngine = 'SYNTH';
+        state.isPlaying = true;
+        await synthEngine.start(track);
+        recordPlayHistory(track);
+        updateAllUI();
+      } else {
+        if (!track.previewUrl) await hydrateTrackForPlayback(track);
+        if (track.previewUrl) {
+          state.playbackEngine = 'STREAM';
+          if (streamAudioEl.src !== track.previewUrl) streamAudioEl.src = track.previewUrl;
+          applyGlobalVolume();
+          applyPlaybackRate();
+          try {
+            await streamAudioEl.play();
+            state.isPlaying = true;
+            recordPlayHistory(track);
+          } catch (e) {
+            showToast('AUDIO PLAYBACK BLOCKED BY BROWSER', 'vermilion');
+          }
+          updateAllUI();
+        } else {
+          showToast('NO AUDIO PREVIEW AVAILABLE', 'vermilion');
+        }
+      }
+    }
+
+    function nextTrack() {
+      if (state.queue.length > 0) {
+        const next = state.shuffle
+          ? state.queue.splice(Math.floor(Math.random() * state.queue.length), 1)[0]
+          : state.queue.shift();
+        state.queue.push(state.currentTrack);
+        selectAndPlayTrack(next);
+        return;
+      }
+      const pool = state.currentRecommendations.length ? state.currentRecommendations : state.feedTracks;
+      if (!pool.length) return;
+      const idx = pool.findIndex(t => t.id === state.currentTrack.id);
+      selectAndPlayTrack(pool[(idx + 1) % pool.length]);
+    }
+
+    function prevTrack() {
+      if (state.elapsedSec > 3) {
+        state.elapsedSec = 0;
+        if (state.playbackEngine === 'STREAM') streamAudioEl.currentTime = 0;
+        updateProgressUI();
+        return;
+      }
+      if (state.playHistory.length > 1) {
+        selectAndPlayTrack(state.playHistory[1]);
+        return;
+      }
+      const pool = state.feedTracks;
+      if (!pool.length) return;
+      const idx = pool.findIndex(t => t.id === state.currentTrack.id);
+      selectAndPlayTrack(pool[(idx - 1 + pool.length) % pool.length]);
+    }
+
+    function seekProgress(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const newSec = ratio * (state.durationSec || 30);
+      state.elapsedSec = newSec;
+      if (state.playbackEngine === 'STREAM' && streamAudioEl.duration) {
+        streamAudioEl.currentTime = newSec;
+      }
+      updateProgressUI();
+    }
+
+    function toggleShuffle() {
+      state.shuffle = !state.shuffle;
+      updateTransportButtons();
+      showToast(state.shuffle ? 'SHUFFLE ON' : 'SHUFFLE OFF');
+    }
+
+    function toggleRepeat() {
+      state.repeat = !state.repeat;
+      updateTransportButtons();
+      showToast(state.repeat ? 'LOOP ON' : 'LOOP OFF');
+    }
+
+    function setVolume(val) {
+      state.volume = Number(val);
+      state.isMuted = state.volume === 0;
+      applyGlobalVolume();
+      updateMuteIcon();
+    }
+
+    function toggleMute() {
+      state.isMuted = !state.isMuted;
+      applyGlobalVolume();
+      updateMuteIcon();
+    }
+
+    function updateMuteIcon() {
+      const icon = document.getElementById('volIcon');
+      if (state.isMuted || state.volume === 0) {
+        icon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" />`;
+      } else {
+        icon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" />`;
+      }
+    }
+
+    function toggleFx(fxKey) {
+      state.fx[fxKey] = !state.fx[fxKey];
+      applyPlaybackRate();
+      updateFxButtons();
+      if (fxKey === 'halftime') {
+        showToast(state.fx.halftime ? 'SLOWED 0.82X ACTIVE' : 'NORMAL 1.00X SPEED', 'cobalt');
+      } else {
+        showToast(`${fxKey.toUpperCase()}: ${state.fx[fxKey] ? 'ON' : 'OFF'}`, 'cobalt');
+      }
+    }
+
+    function updateFxButtons() {
+      [
+        { id: 'fxHalfBtn', active: state.fx.halftime },
+        { id: 'fxLofiBtn', active: state.fx.lofi },
+        { id: 'fxBassBtn', active: state.fx.bass }
+      ].forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        el.classList.toggle('bg-cobalt', item.active);
+        el.classList.toggle('text-white', item.active);
+        el.classList.toggle('bg-paper', !item.active);
+        el.classList.toggle('text-ink', !item.active);
+      });
+    }
+
+    /* ============================================================
+       9. PLAYLISTS, LIKED SONGS PLAYLIST & QUEUE
+       ============================================================ */
+    function isTrackLiked(id) {
+      return state.likedTracks.some(t => t.id === id);
+    }
+
+    function toggleLike(trackOrId, event) {
+      if (event) event.stopPropagation();
+      const track = typeof trackOrId === 'string' ? state.trackRegistry.get(trackOrId) : trackOrId;
+      if (!track) return;
+
+      const idx = state.likedTracks.findIndex(t => t.id === track.id);
+      if (idx > -1) {
+        state.likedTracks.splice(idx, 1);
+        showToast('REMOVED FROM LIKED SONGS');
+      } else {
+        state.likedTracks.unshift(track);
+        showToast('ADDED TO LIKED SONGS ♥', 'lime');
+      }
+      persistLibrary();
+      updateAllUI();
+    }
+
+    function addToQueue(trackId, event) {
+      if (event) event.stopPropagation();
+      const track = state.trackRegistry.get(trackId);
+      if (!track) return;
+      state.queue.push(track);
+      renderQueue();
+      showToast(`QUEUED: ${track.title.toUpperCase()}`);
+    }
+
+    function removeFromQueue(idx) {
+      state.queue.splice(idx, 1);
+      renderQueue();
+    }
+
+    function shuffleQueue() {
+      for (let i = state.queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.queue[i], state.queue[j]] = [state.queue[j], state.queue[i]];
+      }
+      renderQueue();
+      showToast('QUEUE SHUFFLED');
+    }
+
+    function openPlaylistDetail(playlistId) {
+      state.activePlaylistDetailId = playlistId;
+      if (state.activeView !== 'playlists') switchView('playlists');
+      renderPlaylistsView();
+    }
+
+    function closePlaylistDetail() {
+      state.activePlaylistDetailId = null;
+      renderPlaylistsView();
+    }
+
+    function playPlaylistById(playlistId, shuffled = false) {
+      let tracks = [];
+      let name = '';
+      if (playlistId === 'liked') {
+        tracks = [...state.likedTracks];
+        name = 'LIKED SONGS';
+      } else {
+        const pl = state.playlists.find(p => p.id === playlistId);
+        if (!pl) return;
+        tracks = [...pl.tracks];
+        name = pl.name;
+      }
+
+      if (!tracks.length) {
+        showToast(`${name} IS EMPTY`);
+        return;
+      }
+
+      if (shuffled) {
+        for (let i = tracks.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+        }
+      }
+
+      registerTracks(tracks);
+      state.queue = tracks.slice(1);
+      selectAndPlayTrack(tracks[0]);
+      showToast(`PLAYING ${name}`, 'lime');
+    }
+
+    function removeTrackFromPlaylist(playlistId, trackId, event) {
+      if (event) event.stopPropagation();
+      if (playlistId === 'liked') {
+        state.likedTracks = state.likedTracks.filter(t => t.id !== trackId);
+      } else {
+        const pl = state.playlists.find(p => p.id === playlistId);
+        if (pl) pl.tracks = pl.tracks.filter(t => t.id !== trackId);
+      }
+      persistLibrary();
+      updateAllUI();
+      showToast('TRACK REMOVED');
+    }
+
+    function confirmDeletePlaylist(playlistId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      if (!pl) return;
+      openModal('DELETE PLAYLIST', `
+        <p class="text-sm text-ink/80">Delete playlist <strong>"${escapeHTML(pl.name)}"</strong>? Your Liked Songs will not be affected.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal()" class="px-4 py-2 bg-stone border-2 border-ink rounded-xl font-chakra font-bold text-xs">CANCEL</button>
+          <button onclick="deletePlaylistConfirmed('${pl.id}')" class="px-4 py-2 bg-vermilion text-white border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs">DELETE</button>
+        </div>
+      `);
+    }
+
+    function deletePlaylistConfirmed(playlistId) {
+      state.playlists = state.playlists.filter(p => p.id !== playlistId);
+      if (state.activePlaylistDetailId === playlistId) state.activePlaylistDetailId = null;
+      persistLibrary();
+      closeModal();
+      updateAllUI();
+      showToast('PLAYLIST DELETED');
+    }
+
+    function openCreatePlaylistModal(preAddTrack = null) {
+      const colors = ['#C9F22C', '#2D5BFF', '#FF5A36', '#E5DEFF', '#FFB800', '#B8F7D4'];
+      const swatches = colors.map((c, idx) => `
+        <button type="button" onclick="selectPlaylistColor('${c}', this)"
+          class="pl-swatch w-8 h-8 rounded-lg border-2 border-ink ${idx === 0 ? 'ring-2 ring-ink ring-offset-2' : ''}"
+          style="background:${c}"></button>
+      `).join('');
+
+      openModal('CREATE PLAYLIST', `
+        <form onsubmit="createPlaylistSubmit(event, '${preAddTrack ? escapeAttr(preAddTrack.id) : ''}')" class="flex flex-col gap-3.5">
+          <div>
+            <label class="block font-tech text-[11px] uppercase mb-1">PLAYLIST NAME</label>
+            <input id="newPlName" type="text" required maxlength="30" placeholder="e.g. GYM REELS 2026"
+              class="w-full px-3.5 py-2.5 bg-paper border-2 border-ink rounded-xl font-chakra font-bold text-sm uppercase focus:outline-none focus:ring-2 focus:ring-cobalt" />
+          </div>
+          <div>
+            <label class="block font-tech text-[11px] uppercase mb-1">VIBE DESCRIPTION (OPTIONAL)</label>
+            <input id="newPlDesc" type="text" maxlength="60" placeholder="e.g. High energy beats for night runs"
+              class="w-full px-3.5 py-2 bg-paper border-2 border-ink rounded-xl font-sans text-xs focus:outline-none focus:ring-2 focus:ring-cobalt" />
+          </div>
+          <div>
+            <label class="block font-tech text-[11px] uppercase mb-1.5">ACCENT COLOR</label>
+            <input type="hidden" id="newPlColor" value="#C9F22C" />
+            <div class="flex items-center gap-2">${swatches}</div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-stone border-2 border-ink rounded-xl font-chakra font-bold text-xs">CANCEL</button>
+            <button type="submit" class="px-5 py-2 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs">CREATE</button>
+          </div>
+        </form>
+      `);
+      setTimeout(() => document.getElementById('newPlName')?.focus(), 50);
+    }
+
+    function selectPlaylistColor(color, btn) {
+      document.getElementById('newPlColor').value = color;
+      document.querySelectorAll('.pl-swatch').forEach(el => el.classList.remove('ring-2', 'ring-ink', 'ring-offset-2'));
+      btn.classList.add('ring-2', 'ring-ink', 'ring-offset-2');
+    }
+
+    function createPlaylistSubmit(e, preAddTrackId) {
+      e.preventDefault();
+      const name = document.getElementById('newPlName').value.trim().toUpperCase();
+      const desc = document.getElementById('newPlDesc').value.trim() || 'Custom RAWFREQ collection';
+      const color = document.getElementById('newPlColor').value;
+      if (!name) return;
+
+      const seedTrack = preAddTrackId ? state.trackRegistry.get(preAddTrackId) : null;
+      const newPl = {
+        id: 'pl-' + Date.now(),
+        name,
+        desc,
+        color,
+        tracks: seedTrack ? [seedTrack] : []
+      };
+      state.playlists.unshift(newPl);
+      persistLibrary();
+      closeModal();
+      updateAllUI();
+      showToast(`PLAYLIST CREATED: ${name}`, 'lime');
+    }
+
+    function openAddToPlaylistModal(trackOrId, event) {
+      if (event) event.stopPropagation();
+      const track = typeof trackOrId === 'string' ? state.trackRegistry.get(trackOrId) : trackOrId;
+      if (!track) return;
+
+      const liked = isTrackLiked(track.id);
+      const customRows = state.playlists.map(pl => {
+        const has = pl.tracks.some(t => t.id === track.id);
+        return `
+          <button onclick="toggleTrackInPlaylist('${pl.id}', '${escapeAttr(track.id)}')"
+            class="w-full p-3 bg-paper hover:bg-stone border-2 border-ink rounded-xl flex items-center justify-between transition-colors">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-4 h-4 rounded border-2 border-ink shrink-0" style="background:${pl.color}"></span>
+              <span class="font-chakra font-bold text-xs truncate">${escapeHTML(pl.name)}</span>
+            </span>
+            <span class="font-tech text-[10px] px-2 py-0.5 rounded border border-ink shrink-0 ${has ? 'bg-lime' : 'bg-surface'}">
+              ${has ? 'SAVED ✓' : '+ ADD'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      openModal(`SAVE "${track.title.toUpperCase()}"`, `
+        <button onclick="toggleLike('${escapeAttr(track.id)}'); openAddToPlaylistModal('${escapeAttr(track.id)}')"
+          class="w-full p-3 bg-vermilion/15 hover:bg-vermilion/25 border-2 border-ink rounded-xl flex items-center justify-between transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded bg-vermilion text-white border border-ink flex items-center justify-center text-[11px]">♥</span>
+            <span class="font-chakra font-bold text-xs">LIKED SONGS</span>
+          </span>
+          <span class="font-tech text-[10px] px-2 py-0.5 rounded border border-ink ${liked ? 'bg-vermilion text-white' : 'bg-surface'}">
+            ${liked ? 'LIKED ♥' : '+ LIKE'}
+          </span>
+        </button>
+        <div class="flex flex-col gap-2 max-h-56 overflow-y-auto">${customRows}</div>
+        <button onclick="openCreatePlaylistModal(state.trackRegistry.get('${escapeAttr(track.id)}') || state.currentTrack)"
+          class="w-full py-2.5 bg-surface hover:bg-lime border-2 border-dashed border-ink rounded-xl font-chakra font-bold text-xs transition-colors">
+          + CREATE NEW PLAYLIST WITH THIS SONG
+        </button>
+      `);
+    }
+
+    function toggleTrackInPlaylist(playlistId, trackId) {
+      const pl = state.playlists.find(p => p.id === playlistId);
+      const track = state.trackRegistry.get(trackId) || state.currentTrack;
+      if (!pl || !track) return;
+
+      const idx = pl.tracks.findIndex(t => t.id === track.id);
+      if (idx > -1) {
+        pl.tracks.splice(idx, 1);
+        showToast(`REMOVED FROM ${pl.name}`);
+      } else {
+        pl.tracks.unshift(track);
+        showToast(`ADDED TO ${pl.name}`, 'lime');
+      }
+      persistLibrary();
+      openAddToPlaylistModal(track);
+      updateAllUI();
+    }
+
+    /* ============================================================
+       10. NAVIGATION, LAST.FM MODAL & MISC CONTROLS
+       ============================================================ */
+    function switchView(viewName) {
+      state.activeView = viewName;
+      ['discover', 'playing', 'search', 'playlists', 'history'].forEach(sec => {
+        const el = document.getElementById(`view-${sec}`);
+        if (!el) return;
+        el.classList.toggle('hidden', sec !== viewName);
+        el.classList.toggle('flex', sec === viewName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-lime', active);
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('shadow-brutal-xs', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.mobNav === viewName;
+        btn.classList.toggle('bg-lime', active);
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+
+      if (viewName === 'playing') {
+        setTimeout(resizeCanvas, 30);
+        fetchRecommendationsForTrack(state.currentTrack);
+      }
+      if (viewName === 'playlists') renderPlaylistsView();
+      if (viewName === 'history') renderPlayHistoryUI();
+      if (viewName === 'search') renderSearchHistoryUI();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchDeckTab(tabName) {
+      state.activeDeckTab = tabName;
+      ['queue', 'recent', 'room'].forEach(t => {
+        const el = document.getElementById(`deck-${t}`);
+        el.classList.toggle('hidden', t !== tabName);
+        el.classList.toggle('flex', t === tabName);
+      });
+      document.querySelectorAll('.deck-tab-btn').forEach(btn => {
+        const active = btn.dataset.deckTab === tabName;
+        btn.classList.toggle('bg-surface', active);
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('shadow-brutal-xs', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+    }
+
+    function openLastFmModal() {
+      const hasKey = Boolean(state.lastFmApiKey);
+      openModal('LAST.FM API KEY', `
+        <div class="p-3 bg-paper border-2 border-ink rounded-xl text-xs leading-relaxed">
+          Connect your free <strong>Last.fm API key</strong> to unlock live global charts, artist-similarity recommendations, and listener stats. Playable 30s audio streams are bridged automatically.
+        </div>
+        <form onsubmit="saveLastFmKeySubmit(event)" class="flex flex-col gap-3">
+          <div>
+            <label class="block font-tech text-[11px] uppercase mb-1">API KEY</label>
+            <input id="lastFmKeyInput" type="text" value="${escapeAttr(state.lastFmApiKey)}" placeholder="Paste 32-character Last.fm API key..."
+              class="w-full px-3.5 py-2.5 bg-paper border-2 border-ink rounded-xl font-tech text-xs focus:outline-none focus:ring-2 focus:ring-cobalt" />
+          </div>
+          <div id="lastFmTestStatus" class="hidden p-2.5 rounded-xl border-2 border-ink font-tech text-xs"></div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            ${hasKey ? `<button type="button" onclick="clearLastFmKey()" class="px-3 py-2 bg-vermilion text-white border-2 border-ink rounded-xl font-chakra font-bold text-xs">DISCONNECT</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 bg-stone border-2 border-ink rounded-xl font-chakra font-bold text-xs">CLOSE</button>
+              <button type="submit" id="saveKeyBtn" class="px-4 py-2 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs">CONNECT</button>
+            </div>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveLastFmKeySubmit(e) {
+      e.preventDefault();
+      const key = document.getElementById('lastFmKeyInput').value.trim();
+      const status = document.getElementById('lastFmTestStatus');
+      const btn = document.getElementById('saveKeyBtn');
+      if (!key) return;
+
+      btn.disabled = true;
+      btn.textContent = 'TESTING...';
+      status.className = 'p-2.5 rounded-xl border-2 border-ink bg-stone font-tech text-xs';
+      status.textContent = 'VERIFYING KEY WITH LAST.FM...';
+
+      try {
+        const res = await fetch(`${LASTFM_BASE}?method=chart.gettoptracks&limit=1&api_key=${encodeURIComponent(key)}&format=json`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.message || 'Invalid API key');
+        state.lastFmApiKey = key;
+        try { localStorage.setItem(STORAGE_KEYS.apiKey, key); } catch (err) {}
+        updateLastFmStatusUI();
+        closeModal();
+        showToast('LAST.FM CONNECTED!', 'lime');
+        state.recommendationsCache.clear();
+        if (state.activeView === 'playing') fetchRecommendationsForTrack(state.currentTrack, true);
+      } catch (err) {
+        status.className = 'p-2.5 rounded-xl border-2 border-ink bg-vermilion text-white font-tech text-xs';
+        status.textContent = `FAILED: ${err.message.toUpperCase()}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'CONNECT';
+      }
+    }
+
+    function clearLastFmKey() {
+      state.lastFmApiKey = '';
+      try { localStorage.removeItem(STORAGE_KEYS.apiKey); } catch (err) {}
+      updateLastFmStatusUI();
+      closeModal();
+      showToast('LAST.FM DISCONNECTED');
+    }
+
+    function updateLastFmStatusUI() {
+      const connected = Boolean(state.lastFmApiKey);
+      const btn = document.getElementById('lastfmStatusBtn');
+      const dot = document.getElementById('lastfmDot');
+      const label = document.getElementById('lastfmBtnLabel');
+      btn.classList.toggle('bg-lime', connected);
+      btn.classList.toggle('bg-ochre', !connected);
+      dot.classList.toggle('bg-ink', connected);
+      dot.classList.toggle('bg-surface', !connected);
+      label.textContent = connected ? 'LAST.FM LIVE' : 'LAST.FM';
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function toggleMonoMode() {
+      state.monoMode = !state.monoMode;
+      document.getElementById('appShell').classList.toggle('grayscale', state.monoMode);
+      const btn = document.getElementById('monoToggleBtn');
+      btn.classList.toggle('bg-ink', state.monoMode);
+      btn.classList.toggle('text-paper', state.monoMode);
+      btn.classList.toggle('bg-surface', !state.monoMode);
+      updateAllUI();
+    }
+
+    function triggerReaction(emoji, key) {
+      state.reactions[key]++;
+      document.getElementById(`react-${key}`).textContent = state.reactions[key];
+      const host = document.getElementById('floatingReactions');
+      const floater = document.createElement('span');
+      floater.textContent = emoji;
+      floater.className = 'absolute text-xl animate-float-up';
+      floater.style.left = `${15 + Math.random() * 70}%`;
+      floater.style.bottom = '14px';
+      host.appendChild(floater);
+      setTimeout(() => floater.remove(), 800);
+    }
+
+    function submitVibeMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('vibeInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.chatMessages.unshift({ user: 'YOU', text, time: 'NOW' });
+      if (state.chatMessages.length > 15) state.chatMessages.pop();
+      input.value = '';
+      renderVibeChat();
+    }
+
+    /* ============================================================
+       11. UI RENDERERS & HELPERS
+       ============================================================ */
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function escapeAttr(str) { return escapeHTML(str); }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`;
+    }
+
+    function showToast(message, type = 'default') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        lime: 'bg-lime text-ink',
+        cobalt: 'bg-cobalt text-white',
+        vermilion: 'bg-vermilion text-white',
+        default: 'bg-ink text-paper'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 ${styles[type] || styles.default} border-2 border-ink rounded-xl shadow-brutal-sm font-tech text-xs tracking-wider uppercase transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    function generateCoverSVG(track) {
+      const a = state.monoMode ? '#111111' : (track.accent || '#2D5BFF');
+      const b = state.monoMode ? '#ECE9E0' : (track.secondary || '#C9F22C');
+      let shapes = '';
+      if (track.pattern === 'rings') {
+        shapes = `<rect width="100" height="100" fill="${b}"/><circle cx="50" cy="50" r="36" fill="${a}" stroke="#111111" stroke-width="3"/><circle cx="50" cy="50" r="16" fill="#F6F4EE" stroke="#111111" stroke-width="3"/>`;
+      } else if (track.pattern === 'blocks') {
+        shapes = `<rect width="100" height="100" fill="#F6F4EE"/><rect x="0" y="0" width="58" height="58" fill="${a}" stroke="#111111" stroke-width="3"/><rect x="42" y="42" width="58" height="58" fill="${b}" stroke="#111111" stroke-width="3"/>`;
+      } else if (track.pattern === 'diag') {
+        shapes = `<rect width="100" height="100" fill="${a}"/><polygon points="0,100 100,0 100,100" fill="${b}" stroke="#111111" stroke-width="3"/>`;
+      } else {
+        shapes = `<rect width="100" height="100" fill="${a}"/><path d="M0 33 H100 M0 66 H100 M33 0 V100 M66 0 V100" stroke="#111111" stroke-width="2.5"/><rect x="26" y="26" width="48" height="48" fill="${b}" stroke="#111111" stroke-width="3"/>`;
+      }
+      return `<svg viewBox="0 0 100 100" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+    }
+
+    function renderArtworkHTML(track) {
+      const fallback = generateCoverSVG(track || SYNTH_ORIGINALS[0]);
+      if (track && track.artwork && !isLastFmPlaceholderImg(track.artwork)) {
+        return `
+          <div class="w-full h-full relative">
+            ${fallback}
+            <img src="${escapeAttr(track.artwork)}" alt="${escapeAttr(track.title)}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" />
+          </div>
+        `;
+      }
+      return fallback;
+    }
+
+    function renderLoadingSkeleton(count = 5) {
+      return Array.from({ length: count }).map(() => `
+        <div class="px-4 py-3.5 flex items-center gap-3 animate-pulse">
+          <div class="w-10 h-10 rounded-xl bg-stone border border-ink/20"></div>
+          <div class="flex-1 flex flex-col gap-2">
+            <div class="h-3.5 w-1/2 bg-stone rounded"></div>
+            <div class="h-2.5 w-1/3 bg-stone rounded"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildTrackRowHTML(track, idx, options = {}) {
+      const isCurrent = state.currentTrack && track.id === state.currentTrack.id;
+      const liked = isTrackLiked(track.id);
+      const numLabel = String(idx + 1).padStart(2, '0');
+
+      const indicator = isCurrent && state.isPlaying
+        ? `<div class="flex items-end gap-0.5 h-3.5 w-5 justify-center">
+             <span class="w-1 h-full bg-cobalt animate-pulse-bar"></span>
+             <span class="w-1 h-full bg-ink animate-pulse-bar" style="animation-delay:0.2s"></span>
+             <span class="w-1 h-full bg-vermilion animate-pulse-bar" style="animation-delay:0.4s"></span>
+           </div>`
+        : `<span class="font-tech text-xs text-ink/50">${numLabel}</span>`;
+
+      const rightExtraBtn = options.removeFromPlaylistId
+        ? `<button onclick="removeTrackFromPlaylist('${options.removeFromPlaylistId}', '${escapeAttr(track.id)}', event)" class="p-1.5 rounded-lg border border-ink/30 hover:border-ink hover:bg-vermilion hover:text-white font-tech text-[11px] transition-colors" title="Remove from playlist">✕</button>`
+        : `<button onclick="openAddToPlaylistModal('${escapeAttr(track.id)}', event)" class="p-1.5 rounded-lg border border-ink/30 hover:border-ink hover:bg-lime font-tech text-[11px] transition-colors" title="Add to Playlist">+</button>`;
+
+      const col3Text = options.showPlayedAt
+        ? formatRelativeTime(track.playedAt)
+        : (track.trendVelocity || track.source);
+
+      return `
+        <div
+          onclick="selectAndPlayTrackById('${escapeAttr(track.id)}')"
+          class="grid grid-cols-12 items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 cursor-pointer transition-colors ${isCurrent ? 'bg-lime/35' : 'hover:bg-paper'}"
+        >
+          <div class="col-span-1 flex items-center justify-center sm:justify-start">${indicator}</div>
+
+          <div class="col-span-8 sm:col-span-5 flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl border-2 border-ink shadow-brutal-xs shrink-0 overflow-hidden bg-stone">
+              ${renderArtworkHTML(track)}
+            </div>
+            <div class="min-w-0">
+              <p class="font-chakra font-bold text-sm truncate uppercase ${isCurrent ? 'text-cobalt' : 'text-ink'}">${escapeHTML(track.title)}</p>
+              <p class="font-tech text-[11px] text-ink/60 truncate">${escapeHTML(track.artist)}</p>
+            </div>
+          </div>
+
+          <div class="hidden sm:block sm:col-span-2">
+            <span class="inline-block px-2 py-0.5 bg-paper border border-ink/60 rounded-md font-tech text-[10px] truncate max-w-full">
+              ${escapeHTML(col3Text)}
+            </span>
+          </div>
+
+          <div class="hidden sm:block sm:col-span-2 text-center font-tech text-[10px] text-ink/65 truncate uppercase">
+            ${escapeHTML(track.genre || track.listeners)}
+          </div>
+
+          <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1.5">
+            <button
+              onclick="toggleLike('${escapeAttr(track.id)}', event)"
+              class="p-1.5 rounded-lg border-2 ${liked ? 'border-ink bg-vermilion text-white' : 'border-transparent hover:border-ink'} transition-all"
+              title="Like Song"
+            >
+              <svg class="w-3.5 h-3.5 ${liked ? 'fill-current' : 'fill-none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </button>
+            ${rightExtraBtn}
+            <button
+              onclick="addToQueue('${escapeAttr(track.id)}', event)"
+              class="hidden md:inline-flex p-1.5 rounded-lg border border-ink/30 hover:border-ink hover:bg-lilac font-tech text-[10px] transition-colors"
+              title="Add to Queue"
+            >Q</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrendFilters() {
+      document.getElementById('trendFilterRow').innerHTML = IG_TREND_WAVES.map(wave => {
+        const active = state.activeTrendId === wave.id;
+        return `
+          <button
+            onclick="loadInstagramTrendWave('${wave.id}', false)"
+            class="px-3.5 py-1.5 rounded-xl border-2 border-ink font-chakra font-bold text-xs tracking-wide transition-all ${
+              active
+                ? 'bg-ink text-paper shadow-brutal-xs'
+                : 'bg-surface text-ink hover:bg-lime shadow-brutal-xs hover:-translate-y-0.5'
+            }"
+          >${wave.label}</button>
+        `;
+      }).join('');
+    }
+
+    function renderDiscoverTrackList() {
+      const list = document.getElementById('discoverTrackList');
+      if (state.isLoadingFeed) {
+        document.getElementById('trackCountLabel').textContent = 'SYNCING IG TRENDS...';
+        list.innerHTML = renderLoadingSkeleton(6);
+        return;
+      }
+      document.getElementById('trackCountLabel').textContent = `${state.feedTracks.length} TRACKS LIVE`;
+      list.innerHTML = state.feedTracks.length
+        ? state.feedTracks.map((t, i) => buildTrackRowHTML(t, i)).join('')
+        : `<div class="p-8 text-center font-tech text-xs text-ink/60">NO TRACKS LOADED.</div>`;
+    }
+
+    function renderRecommendations() {
+      const grid = document.getElementById('recommendedGrid');
+      if (state.isLoadingRecs) {
+        grid.innerHTML = Array.from({ length: 4 }).map(() => `
+          <div class="p-3 bg-surface border-2 border-ink rounded-2xl animate-pulse flex items-center gap-3">
+            <div class="w-14 h-14 rounded-xl bg-stone"></div>
+            <div class="flex-1 flex flex-col gap-2"><div class="h-3 w-3/4 bg-stone rounded"></div><div class="h-2.5 w-1/2 bg-stone rounded"></div></div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (!state.currentRecommendations.length) {
+        grid.innerHTML = `<div class="col-span-full p-6 bg-surface border-2 border-ink rounded-2xl text-center font-tech text-xs text-ink/60">PLAY ANY SONG TO GENERATE RECOMMENDATIONS.</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.currentRecommendations.map(track => `
+        <div
+          onclick="selectAndPlayTrackById('${escapeAttr(track.id)}', true)"
+          class="p-3 bg-surface hover:bg-lime/25 border-2 border-ink rounded-2xl shadow-brutal-xs hover:-translate-y-0.5 cursor-pointer flex items-center justify-between gap-3 transition-all"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-14 h-14 rounded-xl border-2 border-ink overflow-hidden shrink-0 bg-stone">
+              ${renderArtworkHTML(track)}
+            </div>
+            <div class="min-w-0">
+              <span class="font-tech text-[9px] px-1.5 py-0.5 bg-paper border border-ink/50 rounded uppercase">${escapeHTML(track.trendVelocity || 'SIMILAR')}</span>
+              <p class="font-chakra font-bold text-sm truncate uppercase mt-1">${escapeHTML(track.title)}</p>
+              <p class="font-tech text-[11px] text-ink/60 truncate">${escapeHTML(track.artist)}</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="openAddToPlaylistModal('${escapeAttr(track.id)}', event)" class="w-7 h-7 rounded-lg bg-paper hover:bg-lime border border-ink flex items-center justify-center font-tech text-xs" title="Save to Playlist">+</button>
+            <button onclick="addToQueue('${escapeAttr(track.id)}', event)" class="w-7 h-7 rounded-lg bg-paper hover:bg-lilac border border-ink flex items-center justify-center font-tech text-[10px]" title="Add to Queue">Q</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSearchHistoryUI() {
+      const badge = document.getElementById('searchHistoryBadge');
+      if (badge) badge.textContent = state.searchHistory.length;
+
+      const chipsHost = document.getElementById('searchHistoryChips');
+      if (chipsHost) {
+        chipsHost.innerHTML = state.searchHistory.length
+          ? state.searchHistory.map(q => `
+              <div class="inline-flex items-center bg-paper border-2 border-ink rounded-xl overflow-hidden shadow-brutal-xs">
+                <button onclick="quickSearch('${escapeAttr(q)}')" class="px-3 py-1.5 font-chakra font-bold text-xs hover:bg-lime transition-colors">${escapeHTML(q)}</button>
+                <button onclick="removeSearchHistoryItem('${escapeAttr(q)}', event)" class="px-2 py-1.5 border-l border-ink/30 text-ink/55 hover:bg-vermilion hover:text-white font-tech text-[10px] transition-colors" aria-label="Remove search">✕</button>
+              </div>
+            `).join('')
+          : `<p class="font-tech text-xs text-ink/50">NO RECENT SEARCHES YET.</p>`;
+      }
+
+      const dropList = document.getElementById('searchDropdownList');
+      if (dropList) {
+        dropList.innerHTML = state.searchHistory.length
+          ? state.searchHistory.slice(0, 6).map(q => `
+              <div class="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-paper transition-colors">
+                <button type="button" onclick="quickSearch('${escapeAttr(q)}')" class="flex items-center gap-2 flex-1 text-left font-sans text-xs font-medium truncate">
+                  <span class="font-tech text-ink/45">↺</span>
+                  <span class="truncate">${escapeHTML(q)}</span>
+                </button>
+                <button type="button" onclick="removeSearchHistoryItem('${escapeAttr(q)}', event)" class="px-1.5 text-ink/45 hover:text-vermilion font-tech text-xs">✕</button>
+              </div>
+            `).join('')
+          : `<p class="font-tech text-[11px] text-ink/50 px-2 py-1">NO HISTORY</p>`;
+      }
+    }
+
+    function renderSearchResults() {
+      const list = document.getElementById('searchResultsList');
+      if (state.isSearching) {
+        list.innerHTML = renderLoadingSkeleton(6);
+        return;
+      }
+      if (!state.searchQuery) return;
+      list.innerHTML = state.searchResults.length
+        ? state.searchResults.map((t, i) => buildTrackRowHTML(t, i)).join('')
+        : `<div class="p-8 text-center font-tech text-xs text-ink/60">NO SONGS FOUND FOR "${escapeHTML(state.searchQuery.toUpperCase())}".</div>`;
+    }
+
+    function renderSidebarPlaylists() {
+      document.getElementById('sidebarLikedCount').textContent = state.likedTracks.length;
+      document.getElementById('sidebarPlaylistCount').textContent = state.playlists.length + 1;
+      document.getElementById('sidebarPlaylistList').innerHTML = state.playlists.map(pl => `
+        <button
+          onclick="openPlaylistDetail('${pl.id}')"
+          class="w-full px-2.5 py-2 rounded-xl border-2 border-transparent hover:border-ink hover:bg-stone flex items-center justify-between text-left transition-all"
+        >
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-3.5 h-3.5 rounded border-2 border-ink shrink-0" style="background:${pl.color}"></span>
+            <span class="font-chakra font-bold text-xs truncate">${escapeHTML(pl.name)}</span>
+          </span>
+          <span class="font-tech text-[10px] text-ink/55">${pl.tracks.length}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderPlaylistsView() {
+      const overview = document.getElementById('playlistsOverview');
+      const detail = document.getElementById('playlistDetailView');
+
+      document.getElementById('likedPlaylistSummary').textContent = `${state.likedTracks.length} SAVED TRACKS // UPDATED LIVE`;
+
+      if (!state.activePlaylistDetailId) {
+        overview.classList.remove('hidden');
+        overview.classList.add('flex');
+        detail.classList.add('hidden');
+        detail.classList.remove('flex');
+
+        document.getElementById('playlistsGrid').innerHTML = state.playlists.length
+          ? state.playlists.map(pl => `
+              <div
+                onclick="openPlaylistDetail('${pl.id}')"
+                class="p-4 bg-surface border-2 border-ink rounded-2xl shadow-brutal-xs hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-4 transition-all"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <div class="w-12 h-12 rounded-xl border-2 border-ink flex items-center justify-center font-cyber font-black text-base shrink-0" style="background:${pl.color}">
+                    ${pl.tracks.length}
+                  </div>
+                  <button
+                    onclick="event.stopPropagation(); playPlaylistById('${pl.id}')"
+                    class="w-9 h-9 rounded-xl bg-paper hover:bg-lime border-2 border-ink flex items-center justify-center transition-colors"
+                    title="Play Playlist"
+                  >▶</button>
+                </div>
+                <div>
+                  <h4 class="font-chakra font-bold text-base uppercase truncate">${escapeHTML(pl.name)}</h4>
+                  <p class="text-xs text-ink/60 truncate mt-0.5">${escapeHTML(pl.desc || 'Custom playlist')}</p>
+                </div>
+              </div>
+            `).join('')
+          : `<div class="col-span-full p-8 bg-surface border-2 border-dashed border-ink rounded-2xl text-center font-tech text-xs text-ink/60">NO CUSTOM PLAYLISTS YET — CLICK "+ NEW PLAYLIST".</div>`;
+        return;
+      }
+
+      // Render Detail View
+      overview.classList.add('hidden');
+      overview.classList.remove('flex');
+      detail.classList.remove('hidden');
+      detail.classList.add('flex');
+
+      const isLiked = state.activePlaylistDetailId === 'liked';
+      const pl = isLiked
+        ? { id: 'liked', name: 'LIKED SONGS', desc: 'Every track you have hearted across RAWFREQ', color: '#FF5A36', tracks: state.likedTracks }
+        : state.playlists.find(p => p.id === state.activePlaylistDetailId);
+
+      if (!pl) {
+        closePlaylistDetail();
+        return;
+      }
+
+      document.getElementById('playlistDetailHeader').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl border-2 border-ink shadow-brutal-xs flex items-center justify-center font-cyber font-black text-2xl shrink-0 ${isLiked ? 'text-white' : 'text-ink'}" style="background:${pl.color}">
+              ${isLiked ? '♥' : pl.tracks.length}
+            </div>
+            <div>
+              <span class="font-tech text-[10px] px-2 py-0.5 bg-stone border border-ink rounded-md uppercase">${isLiked ? 'PINNED PLAYLIST' : 'CUSTOM PLAYLIST'}</span>
+              <h2 class="font-cyber font-black text-2xl uppercase mt-1">${escapeHTML(pl.name)}</h2>
+              <p class="text-xs text-ink/65 mt-0.5">${escapeHTML(pl.desc)} · ${pl.tracks.length} tracks</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playPlaylistById('${pl.id}', false)" class="px-4 py-2.5 bg-lime border-2 border-ink rounded-xl shadow-brutal-xs font-chakra font-bold text-xs tracking-wider">▶ PLAY ALL</button>
+            <button onclick="playPlaylistById('${pl.id}', true)" class="px-3.5 py-2.5 bg-paper hover:bg-stone border-2 border-ink rounded-xl font-chakra font-bold text-xs">SHUFFLE</button>
+            ${!isLiked ? `<button onclick="confirmDeletePlaylist('${pl.id}')" class="px-3 py-2.5 bg-paper hover:bg-vermilion hover:text-white border-2 border-ink rounded-xl font-chakra font-bold text-xs transition-colors">DELETE</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('playlistDetailTracks').innerHTML = pl.tracks.length
+        ? pl.tracks.map((t, i) => buildTrackRowHTML(t, i, { removeFromPlaylistId: pl.id })).join('')
+        : `<div class="p-10 text-center font-tech text-xs text-ink/60">THIS PLAYLIST IS EMPTY. TAP "+" ON ANY SONG TO ADD IT HERE.</div>`;
+    }
+
+    function renderPlayHistoryUI() {
+      document.getElementById('sidebarHistoryCount').textContent = state.playHistory.length;
+      document.getElementById('historyCountSub').textContent = `${state.playHistory.length} TRACKS IN YOUR LOG`;
+
+      // Full History View
+      document.getElementById('playHistoryList').innerHTML = state.playHistory.length
+        ? state.playHistory.map((t, i) => buildTrackRowHTML(t, i, { showPlayedAt: true })).join('')
+        : `<div class="p-10 text-center font-tech text-xs text-ink/60">NO PREVIOUSLY PLAYED SONGS YET. PLAY ANY TRACK TO START YOUR LOG.</div>`;
+
+      // Right Deck Mini Recent List
+      document.getElementById('miniRecentList').innerHTML = state.playHistory.length
+        ? state.playHistory.slice(0, 8).map(t => `
+            <button onclick="selectAndPlayTrackById('${escapeAttr(t.id)}')" class="w-full p-2 bg-paper hover:bg-stone border border-ink/60 rounded-xl flex items-center gap-2.5 text-left transition-colors">
+              <div class="w-8 h-8 rounded-lg border border-ink overflow-hidden shrink-0">${renderArtworkHTML(t)}</div>
+              <div class="min-w-0 flex-1">
+                <p class="font-chakra font-bold text-xs truncate uppercase">${escapeHTML(t.title)}</p>
+                <p class="font-tech text-[10px] text-ink/55 truncate">${escapeHTML(t.artist)} · ${formatRelativeTime(t.playedAt)}</p>
+              </div>
+            </button>
+          `).join('')
+        : `<p class="font-tech text-xs text-ink/50 text-center py-6">NO TRACKS PLAYED YET</p>`;
+
+      // Homepage "Jump Back In" Strip
+      const homeStrip = document.getElementById('homeRecentStrip');
+      const homeCards = document.getElementById('homeRecentCards');
+      if (state.playHistory.length > 0) {
+        homeStrip.classList.remove('hidden');
+        homeStrip.classList.add('flex');
+        homeCards.innerHTML = state.playHistory.slice(0, 4).map(t => `
+          <button
+            onclick="selectAndPlayTrackById('${escapeAttr(t.id)}')"
+            class="p-2.5 bg-surface hover:bg-lime/25 border-2 border-ink rounded-2xl shadow-brutal-xs hover:-translate-y-0.5 text-left flex flex-col gap-2 transition-all"
+          >
+            <div class="w-full aspect-square rounded-xl border-2 border-ink overflow-hidden bg-stone">${renderArtworkHTML(t)}</div>
+            <div class="min-w-0">
+              <p class="font-chakra font-bold text-xs truncate uppercase">${escapeHTML(t.title)}</p>
+              <p class="font-tech text-[10px] text-ink/60 truncate">${escapeHTML(t.artist)}</p>
+            </div>
+          </button>
+        `).join('');
+      } else {
+        homeStrip.classList.add('hidden');
+        homeStrip.classList.remove('flex');
+      }
+    }
+
+    function renderQueue() {
+      const current = state.currentTrack;
+      document.getElementById('nowSpinningMini').innerHTML = `
+        <div class="w-10 h-10 rounded-lg border-2 border-ink overflow-hidden shrink-0">${renderArtworkHTML(current)}</div>
+        <div class="min-w-0 flex-1">
+          <p class="font-chakra font-bold text-xs truncate uppercase">${escapeHTML(current.title)}</p>
+          <p class="font-tech text-[10px] text-ink/65 truncate">${escapeHTML(current.artist)}</p>
+        </div>
+      `;
+
+      document.getElementById('queueCountBadge').textContent = state.queue.length;
+      document.getElementById('queueList').innerHTML = state.queue.length
+        ? state.queue.map((t, idx) => `
+            <div class="p-2 bg-paper border border-ink/70 rounded-xl flex items-center justify-between gap-2 group">
+              <button onclick="selectAndPlayTrackById('${escapeAttr(t.id)}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                <div class="w-8 h-8 rounded-lg border border-ink overflow-hidden shrink-0">${renderArtworkHTML(t)}</div>
+                <div class="min-w-0">
+                  <p class="font-chakra font-bold text-xs truncate uppercase group-hover:text-cobalt">${escapeHTML(t.title)}</p>
+                  <p class="font-tech text-[10px] text-ink/55 truncate">${escapeHTML(t.artist)}</p>
+                </div>
+              </button>
+              <button onclick="removeFromQueue(${idx})" class="px-1.5 py-0.5 text-xs font-tech text-ink/45 hover:text-vermilion">✕</button>
+            </div>
+          `).join('')
+        : `<p class="font-tech text-xs text-ink/50 text-center py-4">QUEUE EMPTY</p>`;
+    }
+
+    function renderVibeChat() {
+      document.getElementById('vibeChatFeed').innerHTML = state.chatMessages.map(m => `
+        <div class="p-2.5 bg-paper border border-ink/60 rounded-xl">
+          <div class="flex items-center justify-between mb-0.5">
+            <span class="font-tech text-[10px] font-bold text-cobalt">@${escapeHTML(m.user)}</span>
+            <span class="font-tech text-[9px] text-ink/45">${escapeHTML(m.time)}</span>
+          </div>
+          <p class="text-xs leading-snug">${escapeHTML(m.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function updateHeroAndPlayer() {
+      const t = state.currentTrack;
+      if (!t) return;
+
+      // Homepage Hero
+      document.getElementById('heroTitle').textContent = t.title;
+      document.getElementById('heroArtist').textContent = t.artist;
+      document.getElementById('heroAlbum').textContent = t.album || 'SINGLE';
+      document.getElementById('heroGenreBadge').textContent = t.genre || 'MUSIC';
+      document.getElementById('heroStatBadge').textContent = t.listeners || 'LIVE STREAM';
+      document.getElementById('heroTrendVelocity').textContent = t.trendVelocity || '↗ TRENDING ON IG REELS';
+      document.getElementById('heroCoverArt').innerHTML = renderArtworkHTML(t);
+
+      // Dedicated Now Playing Stage
+      document.getElementById('stageTitle').textContent = t.title;
+      document.getElementById('stageArtist').textContent = t.artist;
+      document.getElementById('stageAlbum').textContent = t.album || 'SINGLE';
+      document.getElementById('stageDesc').textContent = t.desc || '';
+      document.getElementById('stageGenrePill').textContent = t.genre || 'MUSIC';
+      document.getElementById('stageStatsPill').textContent = t.listeners || '30S PREVIEW';
+      document.getElementById('stageEngineBadge').textContent = state.playbackEngine;
+      document.getElementById('stageCoverArt').innerHTML = renderArtworkHTML(t);
+      document.getElementById('stagePlayingBadge').classList.toggle('hidden', !state.isPlaying);
+      document.getElementById('sidebarPlayingDot').classList.toggle('hidden', !state.isPlaying);
+
+      const extLink = document.getElementById('stageExternalLink');
+      if (t.url) {
+        extLink.href = t.url;
+        extLink.classList.remove('hidden');
+      } else {
+        extLink.classList.add('hidden');
+      }
+
+      // Bottom Player Dock
+      document.getElementById('playerCover').innerHTML = renderArtworkHTML(t);
+      document.getElementById('playerTitle').textContent = t.title;
+      document.getElementById('playerArtist').textContent = t.artist;
+      const totalFormatted = formatTime(state.durationSec);
+      document.getElementById('timeTotal').textContent = totalFormatted;
+      document.getElementById('timeTotalMobile').textContent = totalFormatted;
+      document.getElementById('stageTimeTotal').textContent = totalFormatted;
+
+      // Like States
+      const liked = isTrackLiked(t.id);
+      const pLike = document.getElementById('playerLikeBtn');
+      pLike.classList.toggle('bg-vermilion', liked);
+      pLike.classList.toggle('text-white', liked);
+      pLike.classList.toggle('bg-paper', !liked);
+
+      const sLike = document.getElementById('stageLikeBtn');
+      sLike.classList.toggle('bg-vermilion', liked);
+      sLike.classList.toggle('text-white', liked);
+      sLike.classList.toggle('bg-paper', !liked);
+      document.getElementById('stageLikeLabel').textContent = liked ? 'LIKED' : 'LIKE';
+
+      // Play/Pause Icons
+      const playSvg = `<polygon points="6 4 20 12 6 20 6 4" />`;
+      const pauseSvg = `<rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" />`;
+      document.getElementById('mainPlayIcon').innerHTML = state.isPlaying ? pauseSvg : playSvg;
+      document.getElementById('heroPlayIcon').innerHTML = state.isPlaying ? pauseSvg : playSvg;
+      document.getElementById('stagePlayIcon').innerHTML = state.isPlaying ? pauseSvg : playSvg;
+      document.getElementById('heroPlayLabel').textContent = state.isPlaying ? 'PAUSE' : 'PLAY NOW';
+      document.getElementById('stagePlayLabel').textContent = state.isPlaying ? 'PAUSE' : 'PLAY';
+      document.getElementById('vizChannelTag').textContent = state.isPlaying ? `SPECTRUM // ${state.playbackEngine} LIVE` : 'SPECTRUM // STANDBY';
+
+      updateProgressUI();
+      updateTransportButtons();
+    }
+
+    function updateTransportButtons() {
+      const shuf = document.getElementById('shuffleBtn');
+      shuf.classList.toggle('bg-lime', state.shuffle);
+      shuf.classList.toggle('border-ink', state.shuffle);
+      shuf.classList.toggle('border-transparent', !state.shuffle);
+
+      const rep = document.getElementById('repeatBtn');
+      rep.classList.toggle('bg-lime', state.repeat);
+      rep.classList.toggle('border-ink', state.repeat);
+      rep.classList.toggle('border-transparent', !state.repeat);
+    }
+
+    function updateProgressUI() {
+      const pct = state.durationSec > 0 ? Math.min(100, (state.elapsedSec / state.durationSec) * 100) : 0;
+      const cur = formatTime(state.elapsedSec);
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressFillMobile').style.width = `${pct}%`;
+      document.getElementById('stageProgressFill').style.width = `${pct}%`;
+      document.getElementById('timeCurrent').textContent = cur;
+      document.getElementById('timeCurrentMobile').textContent = cur;
+      document.getElementById('stageTimeCurrent').textContent = cur;
+    }
+
+    function updateAllUI() {
+      updateHeroAndPlayer();
+      renderDiscoverTrackList();
+      renderSearchResults();
+      renderSidebarPlaylists();
+      renderPlaylistsView();
+      renderPlayHistoryUI();
+      renderQueue();
+      renderSearchHistoryUI();
+    }
+
+    /* ============================================================
+       12. RESPONSIVE SPECTRUM VISUALIZER CANVAS
+       ============================================================ */
+    const canvas = document.getElementById('audioCanvas');
+    const ctx = canvas.getContext('2d');
+    let lastFrameTime = performance.now();
+    let visualPhase = 0;
+
+    function resizeCanvas() {
+      const container = document.getElementById('visualizerContainer');
+      if (!container || !canvas || container.clientWidth === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(container.clientWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(container.clientHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function renderVisualizerFrame(now) {
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.isPlaying && state.playbackEngine === 'SYNTH') {
+        state.elapsedSec += dt * (state.fx.halftime ? 0.82 : 1);
+        if (state.elapsedSec >= state.durationSec) {
+          if (state.repeat) state.elapsedSec = 0;
+          else nextTrack();
+        }
+        updateProgressUI();
+      }
+
+      const container = document.getElementById('visualizerContainer');
+      if (container && container.clientWidth > 0) {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Clean architectural grid
+        ctx.strokeStyle = 'rgba(17, 17, 17, 0.07)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+
+        const barCount = Math.max(16, Math.min(34, Math.floor(w / 18)));
+        const gap = 5;
+        const padX = 14;
+        const barW = Math.max(4, (w - padX * 2 - gap * (barCount - 1)) / barCount);
+        const fft = synthEngine.getSpectrum();
+        const speedMult = state.fx.halftime ? 0.72 : 1.0;
+
+        visualPhase += state.isPlaying ? dt * 8.0 * speedMult : dt * 1.1;
+
+        for (let i = 0; i < barCount; i++) {
+          let norm = 0.08;
+          if (fft && state.isPlaying) {
+            const rawDb = fft[Math.min(fft.length - 1, i)];
+            const mapped = Math.max(0, Math.min(1, (rawDb + 92) / 68));
+            norm = Math.max(0.08, Math.min(0.94, mapped * 0.85 + 0.1));
+          } else if (state.isPlaying) {
+            const w1 = Math.sin(visualPhase + i * 0.42);
+            const w2 = Math.cos(visualPhase * 1.4 - i * 0.3);
+            const bassBias = i < 7 ? 0.2 : 0.08;
+            norm = Math.max(0.1, Math.min(0.94, Math.abs(w1 * 0.48 + w2 * 0.34) + bassBias));
+          } else {
+            norm = 0.08 + (Math.sin(visualPhase + i * 0.35) * 0.5 + 0.5) * 0.06;
+          }
+
+          const barH = Math.max(8, norm * (h - 28));
+          const x = padX + i * (barW + gap);
+          const y = h - barH - 10;
+
+          ctx.fillStyle = '#111111';
+          ctx.fillRect(x + 2, y + 2, barW, barH);
+
+          if (state.monoMode) {
+            ctx.fillStyle = i % 3 === 0 ? '#111111' : '#FFFFFF';
+          } else if (i % 4 === 0) {
+            ctx.fillStyle = state.currentTrack.accent || '#2D5BFF';
+          } else if (i % 4 === 2) {
+            ctx.fillStyle = '#C9F22C';
+          } else {
+            ctx.fillStyle = '#FFFFFF';
+          }
+          ctx.fillRect(x, y, barW, barH);
+
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(x, y, barW, barH);
+        }
+      }
+
+      requestAnimationFrame(renderVisualizerFrame);
+    }
+
+    /* ============================================================
+       13. GLOBAL LISTENERS & BOOT
+       ============================================================ */
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('searchBarWrap');
+      if (wrap && !wrap.contains(e.target)) closeSearchDropdown();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('globalSearchInput').focus();
+      } else if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        togglePlayCurrent();
+      } else if (e.key === 'Escape') {
+        closeModal();
+        closeSearchDropdown();
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateLastFmStatusUI();
+      renderTrendFilters();
+      renderVibeChat();
+      updateAllUI();
+      loadInstagramTrendWave('ig-viral', false);
+      setupAutoTrendTimer();
+      requestAnimationFrame(renderVisualizerFrame);
+    });
+  </script>
+</body>
+</html>
